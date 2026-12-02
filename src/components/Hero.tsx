@@ -226,16 +226,6 @@ export const Hero: React.FC = () => {
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Copywriting, CTAs y Fila de Métricas */}
           <div className="lg:col-span-6 space-y-5 sm:space-y-6 min-w-0" data-purpose="hero-left-column">
-            {/* Badges de Estado */}
-            <RecordlyReveal variant="fade-up" delay={0.05} yOffset={24} triggerOnMount>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 hero-text-shield">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 dark:bg-amber-400/20 text-amber-900 dark:text-amber-300 text-xs font-extrabold tracking-wide border border-amber-500/40 shadow-xs">
-                  <span className="inline-block animate-pulse text-sm leading-none">🚧</span>
-                  <span className="uppercase tracking-wider">{language === 'ES' ? 'Web en Construcción' : 'Website Under Construction'}</span>
-                </div>
-              </div>
-            </RecordlyReveal>
-
             <RecordlyReveal variant="blur-up" delay={0.12} triggerOnMount>
               <h1 className="text-2xl sm:text-4xl lg:text-[3.25rem] font-black text-slate-900 dark:text-white tracking-tight leading-[1.2] sm:leading-[1.12] break-words">
                 {t.title1}{' '}

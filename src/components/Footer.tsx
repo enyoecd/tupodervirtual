@@ -37,7 +37,18 @@ export const Footer: React.FC = () => {
               {t.desc}
             </p>
             <div className="pt-1 text-xs text-slate-300 space-y-1 font-mono">
-              <p>📍 <strong>{isEs ? 'Taller Físico:' : 'Lab Workshop:'}</strong> Ecuador 1438, Antofagasta, Chile.</p>
+              <p>
+                📍 <strong>{isEs ? 'Taller Físico:' : 'Lab Workshop:'}</strong>{' '}
+                <a
+                  href="https://maps.app.goo.gl/jb8X3MPWgtrBC1Lj9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={isEs ? 'Abrir ubicación en Google Maps' : 'Open location in Google Maps'}
+                  className="underline decoration-slate-500/70 underline-offset-2 hover:text-sky-400 hover:decoration-sky-400 transition-colors"
+                >
+                  Ecuador 1438, Antofagasta, Chile.
+                </a>
+              </p>
               <p>🌐 <strong>{isEs ? 'Modalidad:' : 'Modality:'}</strong> {isEs ? 'Atención Presencial & Soporte Remoto Seguro.' : 'On-Site & Secure Remote Support.'}</p>
             </div>
           </div>
