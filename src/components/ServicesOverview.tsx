@@ -126,7 +126,7 @@ export const ServicesOverview: React.FC = () => {
                 onClick={() => navigateTo('technical-support')}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-blue-600/25 hover:scale-105 cursor-pointer"
               >
-                <span>{language === 'ES' ? 'Ver más a detalle' : 'Ver más a detalle'}</span>
+                <span>{language === 'ES' ? 'Más información' : 'Learn more'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <button
@@ -198,7 +198,7 @@ export const ServicesOverview: React.FC = () => {
                 onClick={() => navigateTo('web-design')}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-pink-600/25 hover:scale-105 cursor-pointer"
               >
-                <span>{language === 'ES' ? 'Ver más sobre las soluciones' : 'Explore web solutions'}</span>
+                <span>{language === 'ES' ? 'Más información' : 'Learn more'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <button
