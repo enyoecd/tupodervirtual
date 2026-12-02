@@ -309,10 +309,14 @@ export const Header: React.FC = () => {
               )}
             </button>
 
-            {/* Direct Phone link */}
+            {/* Direct WhatsApp Phone link */}
             <a
-              className="hidden xl:flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-pink-600 dark:hover:text-pink-400 transition-colors whitespace-nowrap"
-              href="tel:+56987676879"
+              className="hidden xl:flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors whitespace-nowrap"
+              href="https://wa.me/56987676879"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={language === 'ES' ? 'Escribir por WhatsApp' : 'Chat on WhatsApp'}
+              aria-label={language === 'ES' ? 'Escribir por WhatsApp al +56 9 8767 6879' : 'Chat on WhatsApp +56 9 8767 6879'}
             >
               <div className="w-7 h-7 rounded-lg bg-pink-50 dark:bg-pink-950/60 flex items-center justify-center text-pink-600 dark:text-pink-400">
                 <Phone className="w-3.5 h-3.5" />
