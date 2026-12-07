@@ -19,7 +19,7 @@ const STATIC_SEO_ROUTES: StaticSeoRoute[] = [
     url: 'https://podervirtual.com/soporte-tecnico',
     title: 'Soporte Técnico Computacional y Remoto – Poder Virtual',
     description:
-      'Soporte técnico de software, optimización de PC y notebooks, respaldo seguro, asistencia remota en todo Chile y tickets presenciales para empresas en Antofagasta.',
+      'Optimización de PC y notebooks, eliminación de virus, respaldo seguro, asistencia en línea en todo Chile y atención presencial para empresas en Antofagasta.',
     breadcrumbName: 'Soporte Técnico',
     serviceName: 'Soporte Técnico Computacional y Remoto',
   },
@@ -28,7 +28,7 @@ const STATIC_SEO_ROUTES: StaticSeoRoute[] = [
     url: 'https://podervirtual.com/desarrollo-web',
     title: 'Desarrollo Web Profesional y Menús QR – Poder Virtual',
     description:
-      'Creación de páginas web profesionales, sitios corporativos 100% responsivos y menús digitales interactivos QR y NFC para restaurantes, PyMEs y empresas.',
+      'Sitios corporativos y para PyMEs 100% responsivos, cartas interactivas QR y NFC para restaurantes, dominio, hosting SSD y seguridad SSL incluidos.',
     breadcrumbName: 'Desarrollo Web',
     serviceName: 'Desarrollo Web Profesional y Menús QR',
   },

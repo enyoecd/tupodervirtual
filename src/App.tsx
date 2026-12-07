@@ -30,21 +30,21 @@ const AppContent: React.FC = () => {
       home: {
         title: 'Desarrollo Web y Soporte Técnico – Poder Virtual',
         description:
-          'Poder Virtual: soporte técnico computacional presencial y remoto, desarrollo de páginas web profesionales y menús digitales QR para empresas y PyMEs en Chile.',
+          'Sitios web para empresas y PyMEs, menús digitales QR/NFC, optimización de PC y notebooks, asistencia remota en todo Chile y atención en terreno en Antofagasta.',
         canonical: 'https://podervirtual.com/',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
       'technical-support': {
         title: 'Soporte Técnico Computacional y Remoto – Poder Virtual',
         description:
-          'Soporte técnico de software, optimización de PC y notebooks, respaldo seguro, asistencia remota en todo Chile y tickets presenciales para empresas en Antofagasta.',
+          'Optimización de PC y notebooks, eliminación de virus, respaldo seguro, asistencia en línea en todo Chile y atención presencial para empresas en Antofagasta.',
         canonical: 'https://podervirtual.com/soporte-tecnico',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
       'web-design': {
         title: 'Desarrollo Web Profesional y Menús QR – Poder Virtual',
         description:
-          'Creación de páginas web profesionales, sitios corporativos 100% responsivos y menús digitales interactivos QR y NFC para restaurantes, PyMEs y empresas.',
+          'Sitios corporativos y para PyMEs 100% responsivos, cartas interactivas QR y NFC para restaurantes, dominio, hosting SSD y seguridad SSL incluidos.',
         canonical: 'https://podervirtual.com/desarrollo-web',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
