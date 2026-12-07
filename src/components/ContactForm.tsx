@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { translations } from '../data/translations';
-import gmailIcon from '../assets/gmail.png';
 import googleMapsIcon from '../assets/mapas-de-google.png';
 import telegramLogo from '../assets/telegram.svg';
 import { contactService } from '../services/contactService';
@@ -162,14 +161,16 @@ export const ContactForm: React.FC = () => {
 
     try {
       // Envío de la información a Cloudflare Pages Functions (/api/contact)
-      // Envía a enyoecd@gmail.com, envía copia al cliente y alerta a Telegram
+      // Envía a contacto@podervirtual.com, envía copia al cliente y alerta a Telegram
       await contactService.submitInquiry({
         name: formData.name,
         phone: formData.phone,
         email: formData.email,
         service: formData.service,
+        source: 'Inicio - Solicitar Cotización',
         message: formData.message,
         ticketId: generatedTicket,
+        language,
       });
     } catch (err) {
       console.warn('Aviso al procesar envío:', err);
@@ -200,7 +201,7 @@ export const ContactForm: React.FC = () => {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('enyoecd@gmail.com');
+      await navigator.clipboard.writeText('contacto@podervirtual.com');
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
@@ -320,8 +321,8 @@ export const ContactForm: React.FC = () => {
             {/* 3. Correo Card */}
             <RecordlyReveal variant="fade-up" delay={0.3}>
               <div className="bg-white dark:bg-[#0B0F17] rounded-2xl p-6 border border-slate-200/80 dark:border-[#1E293B] shadow-sm flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0 p-2 shadow-xs">
-                  <img src={gmailIcon} alt="Gmail" className="w-7 h-7 object-contain" />
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-600 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20">
+                  <Mail className="w-6 h-6" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-bold text-slate-900 dark:text-white text-sm">
@@ -329,10 +330,10 @@ export const ContactForm: React.FC = () => {
                   </h4>
                   <div className="flex items-center gap-2 mt-0.5">
                     <a
-                      href="mailto:enyoecd@gmail.com"
+                      href="mailto:contacto@podervirtual.com"
                       className="text-purple-600 dark:text-purple-400 font-semibold text-sm hover:underline break-all"
                     >
-                      enyoecd@gmail.com
+                      contacto@podervirtual.com
                     </a>
                     <button
                       type="button"
@@ -713,7 +714,7 @@ export const ContactForm: React.FC = () => {
 
                   {/* 3. Correo Electrónico */}
                   <a
-                    href={`mailto:enyoecd@gmail.com?subject=${encodeURIComponent(
+                    href={`mailto:contacto@podervirtual.com?subject=${encodeURIComponent(
                       'Consulta desde la web - Tu Poder Virtual'
                     )}&body=${encodeURIComponent(
                       submittedData.message
@@ -723,11 +724,11 @@ export const ContactForm: React.FC = () => {
                     className="p-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs flex items-center gap-3 transition-all shadow-md shadow-rose-600/20 group cursor-pointer"
                   >
                     <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                      <img src={gmailIcon} alt="Gmail" className="w-6 h-6 object-contain" />
+                      <Mail className="w-5 h-5 text-white" />
                     </div>
                     <div className="min-w-0 text-left">
                       <div className="font-bold text-sm">{isEs ? 'Correo' : 'Email'}</div>
-                      <div className="text-[11px] text-rose-100 truncate">enyoecd@gmail.com</div>
+                      <div className="text-[11px] text-rose-100 truncate">contacto@podervirtual.com</div>
                     </div>
                   </a>
 
@@ -776,11 +777,18 @@ export const ContactForm: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="mt-5 p-3.5 rounded-xl bg-slate-100 dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
-                  <div className="flex justify-between">
+                <div className="mt-5 p-3.5 rounded-xl bg-slate-100 dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <div className="flex justify-between gap-2">
                     <span className="text-slate-500">{isEs ? 'Ticket de Seguimiento:' : 'Tracking Ticket:'}</span>
                     <span className="text-emerald-500 font-bold">{ticketId}</span>
                   </div>
+                  {submittedData.email && (
+                    <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 font-sans text-[11px] text-slate-600 dark:text-slate-400">
+                      {isEs
+                        ? `Enviamos una copia con tus datos a ${submittedData.email}.`
+                        : `A copy with your submitted details was sent to ${submittedData.email}.`}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">

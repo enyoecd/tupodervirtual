@@ -33,6 +33,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { TerminalMatrixRain } from '../components/matrix/TerminalMatrixRain';
 import { RecordlyReveal } from '../components/ui/RecordlyReveal';
+import { contactService } from '../services/contactService';
 import {
   detectPhoneRule,
   sanitizeWhatsappPhone,
@@ -56,12 +57,15 @@ export const TechnicalSupportPage: React.FC = () => {
   const [formData, setFormData] = useState({
     nombre: '',
     telefono: '',
+    correo: '',
     modalidad: '',
     tipoRequerimiento: '',
     detalle: '',
   });
 
   const [phoneError, setPhoneError] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [ticketId, setTicketId] = useState('');
@@ -161,7 +165,7 @@ export const TechnicalSupportPage: React.FC = () => {
         clean === '/enjo' ||
         clean === 'enjo/'
       ) {
-        let originUrl = 'https://tupodervirtual.pages.dev';
+        let originUrl = 'https://podervirtual.com';
         let basePath = '';
         if (typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null') {
           originUrl = window.location.origin;
@@ -210,7 +214,7 @@ export const TechnicalSupportPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = formData.nombre.trim();
     if (!trimmedName || !formData.modalidad || !formData.tipoRequerimiento) return;
@@ -222,24 +226,58 @@ export const TechnicalSupportPage: React.FC = () => {
     }
     setPhoneError('');
 
+    const trimmedEmail = formData.correo.trim();
+    if (trimmedEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        setEmailError(
+          isEs
+            ? 'Ingresa un correo electrónico válido (ej. usuario@correo.com).'
+            : 'Please enter a valid email address (e.g. user@domain.com).'
+        );
+        return;
+      }
+    }
+    setEmailError('');
+
     setIsSubmitting(true);
     triggerSpill(window.innerHeight / 2, true);
 
     const generatedTicket = `TPV-SOP-${Math.floor(1000 + Math.random() * 9000)}`;
     setTicketId(generatedTicket);
+    setSubmittedEmail(trimmedEmail);
 
-    setTimeout(() => {
+    try {
+      await contactService.submitInquiry({
+        name: trimmedName,
+        phone: formData.telefono.trim(),
+        email: trimmedEmail,
+        service: formData.tipoRequerimiento,
+        modality: formData.modalidad,
+        source: 'Página Soporte Técnico',
+        message:
+          formData.detalle.trim() ||
+          (isEs
+            ? 'Solicitud de soporte técnico enviada desde la página de Soporte Técnico.'
+            : 'Technical support request submitted from the Technical Support page.'),
+        ticketId: generatedTicket,
+        language,
+      });
+    } catch (err) {
+      console.warn('Aviso al procesar solicitud de soporte:', err);
+    } finally {
       setIsSubmitting(false);
       setShowSuccess(true);
       setFormData({
         nombre: '',
         telefono: '',
+        correo: '',
         modalidad: '',
         tipoRequerimiento: '',
         detalle: '',
       });
-      setTimeout(() => setShowSuccess(false), 8000);
-    }, 1000);
+      setTimeout(() => setShowSuccess(false), 10000);
+    }
   };
 
   const scrollToContact = (reqType?: string, mod?: string) => {
@@ -1549,6 +1587,31 @@ export const TechnicalSupportPage: React.FC = () => {
 
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-bold font-mono uppercase text-slate-700 dark:text-slate-300">
+                      {isEs ? 'Correo Electrónico (Copia de respaldo)' : 'Email Address (Confirmation copy)'}
+                    </label>
+                    <input
+                      type="email"
+                      value={formData.correo}
+                      onChange={e => {
+                        setFormData({ ...formData, correo: e.target.value });
+                        if (emailError) setEmailError('');
+                      }}
+                      placeholder={isEs ? 'ejemplo@correo.com' : 'example@email.com'}
+                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border text-slate-900 dark:text-white text-sm focus:ring-1 outline-none transition-colors ${
+                        emailError
+                          ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
+                          : 'border-slate-300 dark:border-slate-700 focus:border-sky-500 focus:ring-sky-500'
+                      }`}
+                    />
+                    {emailError && (
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                        {emailError}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold font-mono uppercase text-slate-700 dark:text-slate-300">
                       {isEs ? 'Detalle Breve del Problema (Opcional)' : 'Brief Problem Details (Optional)'}
                     </label>
                     <textarea
@@ -1572,9 +1635,13 @@ export const TechnicalSupportPage: React.FC = () => {
                           {isEs ? `✓ Solicitud ${ticketId} recibida.` : `✓ Request ${ticketId} received.`}
                         </p>
                         <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-                          {isEs
-                            ? 'Un técnico de Tu Poder Virtual te contactará durante el mismo día.'
-                            : 'A technician will contact you via WhatsApp the same day.'}
+                          {submittedEmail
+                            ? isEs
+                              ? `Enviamos una copia de respaldo a ${submittedEmail}. Un técnico de Tu Poder Virtual te contactará durante el mismo día.`
+                              : `We sent a confirmation copy to ${submittedEmail}. A technician will contact you the same day.`
+                            : isEs
+                              ? 'Un técnico de Tu Poder Virtual te contactará durante el mismo día.'
+                              : 'A technician will contact you via WhatsApp the same day.'}
                         </p>
                       </div>
                     </div>

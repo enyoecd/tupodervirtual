@@ -149,7 +149,7 @@ export const Hero: React.FC = () => {
       ) {
         // Generamos la URL directa y dinámica adaptada a cualquier entorno donde se suba
         // (Google Studio AI, GitHub Pages, Cloudflare Pages, o servidor personalizado)
-        let originUrl = 'https://tupodervirtual.pages.dev';
+        let originUrl = 'https://podervirtual.com';
         let basePath = '';
         if (typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null') {
           originUrl = window.location.origin;

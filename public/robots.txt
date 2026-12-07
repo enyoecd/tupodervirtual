@@ -9,4 +9,4 @@ Disallow: /#enjo
 Disallow: /*enjo
 Allow: /
 
-Sitemap: https://tupodervirtual.pages.dev/sitemap.xml
+Sitemap: https://podervirtual.com/sitemap.xml

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { RecordlyReveal, RecordlyScrollDepthCard } from '../components/ui/RecordlyReveal';
+import { contactService } from '../services/contactService';
 import portfolioShowcaseImg from '../assets/images/web_portfolio_showcase_1795404069428.jpg';
 import qrMenuRestaurantImg from '../assets/images/qr_menu_restaurant_1795404067873.jpg';
 import corporateWebOfficeImg from '../assets/images/corporate_web_office_1795404068075.jpg';
@@ -34,35 +35,71 @@ export const WebDesignPage: React.FC = () => {
   const [formData, setFormData] = useState({
     nombre: '',
     telefono: '',
+    correo: '',
     tipoProyecto: 'qr',
     mensaje: '',
   });
 
+  const [emailError, setEmailError] = useState('');
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [ticketId, setTicketId] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.nombre || !formData.telefono) return;
+    if (!formData.nombre.trim() || !formData.telefono.trim()) return;
+
+    const trimmedEmail = formData.correo.trim();
+    if (trimmedEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        setEmailError(
+          isEs
+            ? 'Ingresa un correo electrónico válido (ej. usuario@correo.com).'
+            : 'Please enter a valid email address (e.g. user@domain.com).'
+        );
+        return;
+      }
+    }
+    setEmailError('');
 
     setIsSubmitting(true);
     triggerSpill(window.innerHeight / 2, true);
 
     const generatedTicket = `TPV-WEB-${Math.floor(1000 + Math.random() * 9000)}`;
     setTicketId(generatedTicket);
+    setSubmittedEmail(trimmedEmail);
 
-    setTimeout(() => {
+    try {
+      await contactService.submitInquiry({
+        name: formData.nombre.trim(),
+        phone: formData.telefono.trim(),
+        email: trimmedEmail,
+        service: formData.tipoProyecto,
+        source: 'Página Desarrollo Web',
+        message:
+          formData.mensaje.trim() ||
+          (isEs
+            ? 'Solicitud de cotización de proyecto web enviada desde la página de Desarrollo Web.'
+            : 'Web project quote request submitted from the Web Development page.'),
+        ticketId: generatedTicket,
+        language,
+      });
+    } catch (err) {
+      console.warn('Aviso al procesar solicitud web:', err);
+    } finally {
       setIsSubmitting(false);
       setShowSuccess(true);
       setFormData({
         nombre: '',
         telefono: '',
+        correo: '',
         tipoProyecto: 'qr',
         mensaje: '',
       });
-      setTimeout(() => setShowSuccess(false), 8000);
-    }, 1000);
+      setTimeout(() => setShowSuccess(false), 10000);
+    }
   };
 
   const scrollToForm = (projectType?: string) => {
@@ -700,8 +737,33 @@ export const WebDesignPage: React.FC = () => {
                 />
               </div>
 
-              {/* Select 3: Tipo de Proyecto */}
-              <div className="flex flex-col gap-2 md:col-span-2">
+              {/* Input 3: Correo Electrónico (para enviar copia al cliente) */}
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300" htmlFor="cliente-correo">
+                  {isEs ? 'Correo Electrónico (Copia de respaldo)' : 'Email Address (Confirmation copy)'}
+                </label>
+                <input
+                  id="cliente-correo"
+                  type="email"
+                  value={formData.correo}
+                  onChange={e => {
+                    setFormData({ ...formData, correo: e.target.value });
+                    if (emailError) setEmailError('');
+                  }}
+                  placeholder={isEs ? 'ejemplo@correo.com' : 'example@email.com'}
+                  className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border text-slate-900 dark:text-white text-sm focus:ring-1 outline-none transition-colors ${
+                    emailError
+                      ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
+                      : 'border-slate-300 dark:border-slate-700 focus:border-pink-500 focus:ring-pink-500'
+                  }`}
+                />
+                {emailError && (
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{emailError}</p>
+                )}
+              </div>
+
+              {/* Select 4: Tipo de Proyecto */}
+              <div className="flex flex-col gap-2">
                 <label className="text-xs font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300" htmlFor="tipo-proyecto">
                   {isEs ? 'Tipo de Proyecto Web *' : 'Type of Web Project *'}
                 </label>
@@ -714,12 +776,12 @@ export const WebDesignPage: React.FC = () => {
                 >
                   <option value="qr">{isEs ? 'Menú Digital QR para Restaurante o Gastronomía' : 'Digital QR Menu for Restaurant / Gastronomy'}</option>
                   <option value="informativa">{isEs ? 'Página Web Informativa / Catálogo / Portafolio' : 'Informative Website / Catalog / Portfolio'}</option>
-                  <option value="corporativa">{isEs ? 'Sitio Web Corporativo / Empresa Minera / Pyme' : 'Corporate Website / Mining Supplier / SME'}</option>
+                  <option value="corporativa">{isEs ? 'Sitio Web Corporativo / Empresa / Pyme' : 'Corporate Website / Company / SME'}</option>
                   <option value="otro">{isEs ? 'Desarrollo a Medida / Integración de Sistemas' : 'Custom Development / System Integration'}</option>
                 </select>
               </div>
 
-              {/* Textarea 4: Mensaje */}
+              {/* Textarea 5: Mensaje */}
               <div className="flex flex-col gap-2 md:col-span-2">
                 <label className="text-xs font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300" htmlFor="cliente-mensaje">
                   {isEs ? 'Breve descripción de lo que necesitas' : 'Brief description of your requirements'}
@@ -747,9 +809,13 @@ export const WebDesignPage: React.FC = () => {
                       {isEs ? `¡Solicitud ${ticketId} registrada con éxito!` : `Request ${ticketId} registered successfully!`}
                     </p>
                     <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-                      {isEs
-                        ? 'Nos comunicaremos directamente a tu WhatsApp en breve para coordinar tu propuesta.'
-                        : 'We will reach out to your WhatsApp shortly with your customized proposal.'}
+                      {submittedEmail
+                        ? isEs
+                          ? `Enviamos una copia de respaldo a ${submittedEmail}. Nos comunicaremos contigo en breve para coordinar tu propuesta.`
+                          : `We sent a confirmation copy to ${submittedEmail}. We will reach out shortly with your proposal.`
+                        : isEs
+                          ? 'Nos comunicaremos directamente a tu WhatsApp en breve para coordinar tu propuesta.'
+                          : 'We will reach out to your WhatsApp shortly with your customized proposal.'}
                     </p>
                   </div>
                 </div>
