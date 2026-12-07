@@ -24,6 +24,11 @@ import {
 import { useApp } from '../context/AppContext';
 import { RecordlyReveal, RecordlyScrollDepthCard } from '../components/ui/RecordlyReveal';
 import { contactService } from '../services/contactService';
+import {
+  detectPhoneRule,
+  sanitizeWhatsappPhone,
+  validateWhatsappPhone,
+} from '../utils/phoneValidation';
 import portfolioShowcaseImg from '../assets/images/web_portfolio_showcase_1795404069428.jpg';
 import qrMenuRestaurantImg from '../assets/images/qr_menu_restaurant_1795404067873.jpg';
 import corporateWebOfficeImg from '../assets/images/corporate_web_office_1795404068075.jpg';
@@ -40,6 +45,7 @@ export const WebDesignPage: React.FC = () => {
     mensaje: '',
   });
 
+  const [phoneError, setPhoneError] = useState('');
   const [emailError, setEmailError] = useState('');
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,7 +54,14 @@ export const WebDesignPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.nombre.trim() || !formData.telefono.trim()) return;
+    if (!formData.nombre.trim()) return;
+
+    const telError = validateWhatsappPhone(formData.telefono, isEs);
+    if (telError) {
+      setPhoneError(telError);
+      return;
+    }
+    setPhoneError('');
 
     const trimmedEmail = formData.correo.trim();
     if (trimmedEmail) {
@@ -722,20 +735,48 @@ export const WebDesignPage: React.FC = () => {
               </div>
 
               {/* Input 2: Teléfono */}
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300" htmlFor="cliente-telefono">
-                  {isEs ? 'Teléfono / WhatsApp de Contacto *' : 'Phone / WhatsApp Contact *'}
-                </label>
-                <input
-                  id="cliente-telefono"
-                  type="tel"
-                  required
-                  value={formData.telefono}
-                  onChange={e => setFormData({ ...formData, telefono: e.target.value })}
-                  placeholder="+56 9 8767 6879"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono focus:border-pink-500 focus:ring-1 focus:ring-pink-500 outline-none transition-colors"
-                />
-              </div>
+              {(() => {
+                const phoneInfo = detectPhoneRule(formData.telefono);
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300" htmlFor="cliente-telefono">
+                        {isEs ? 'Teléfono / WhatsApp de Contacto *' : 'Phone / WhatsApp Contact *'}
+                      </label>
+                      {phoneInfo.rule ? (
+                        <span className="text-[10px] font-mono text-pink-600 dark:text-pink-400 font-semibold truncate">
+                          {isEs ? phoneInfo.rule.countryEs : phoneInfo.rule.countryEn} (+{phoneInfo.rule.code}) · {phoneInfo.localDigitsCount}/{phoneInfo.rule.maxLocal}
+                        </span>
+                      ) : formData.telefono.length > 0 ? (
+                        <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                          {phoneInfo.digits.length}/{phoneInfo.maxTotalDigits}
+                        </span>
+                      ) : null}
+                    </div>
+                    <input
+                      id="cliente-telefono"
+                      type="tel"
+                      inputMode="tel"
+                      required
+                      value={formData.telefono}
+                      onChange={e => {
+                        const cleaned = sanitizeWhatsappPhone(e.target.value);
+                        setFormData({ ...formData, telefono: cleaned });
+                        if (phoneError) setPhoneError('');
+                      }}
+                      placeholder="+56987676879"
+                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0F17] border text-slate-900 dark:text-white text-sm font-mono focus:ring-1 outline-none transition-colors ${
+                        phoneError
+                          ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
+                          : 'border-slate-300 dark:border-slate-700 focus:border-pink-500 focus:ring-pink-500'
+                      }`}
+                    />
+                    {phoneError && (
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{phoneError}</p>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Input 3: Correo Electrónico (para enviar copia al cliente) */}
               <div className="flex flex-col gap-2">

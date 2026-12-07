@@ -18,6 +18,11 @@ import { translations } from '../data/translations';
 import googleMapsIcon from '../assets/mapas-de-google.png';
 import telegramLogo from '../assets/telegram.svg';
 import { contactService } from '../services/contactService';
+import {
+  detectPhoneRule,
+  sanitizeWhatsappPhone,
+  validateWhatsappPhone,
+} from '../utils/phoneValidation';
 import { RecordlyReveal } from './ui/RecordlyReveal';
 
 export const ContactForm: React.FC = () => {
@@ -54,12 +59,8 @@ export const ContactForm: React.FC = () => {
   // Cambiar el valor inicial a 'construccion' si alguna vez se requiere volver a modo aviso temporal.
   const [formMode] = useState<'construccion' | 'activo'>('activo');
 
-  // Format phone: only numbers allowed, max 15 digits. If '+' is typed anywhere, move it to position 0
-  const formatPhoneNumber = (value: string): string => {
-    const hasPlus = value.includes('+');
-    const digitsOnly = value.replace(/\D/g, '').slice(0, 15);
-    return hasPlus ? `+${digitsOnly}` : digitsOnly;
-  };
+  // Sanitiza y limita la cantidad exacta de dígitos según el código de país (+56 => 9, +58 => 10, etc.)
+  const formatPhoneNumber = (value: string): string => sanitizeWhatsappPhone(value);
 
   // Block letters and unwanted symbols on desktop keyboard
   const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -110,7 +111,15 @@ export const ContactForm: React.FC = () => {
       isValid = false;
     }
 
-    // Teléfono: no requiere longitud mínima (máximo 15 números)
+    // Si ingresó teléfono, validar cantidad exacta de dígitos según el país detectado
+    if (hasPhone) {
+      const telValidationError = validateWhatsappPhone(formData.phone, isEs);
+      if (telValidationError) {
+        setPhoneError(telValidationError);
+        isValid = false;
+      }
+    }
+
     // Si escribió correo, validar formato estándar
     if (hasEmail) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -428,38 +437,53 @@ export const ContactForm: React.FC = () => {
               {/* Row 2: Teléfono y Correo */}
               <div className="space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1"
-                      htmlFor="phone"
-                    >
-                      {t.phoneLabel}
-                    </label>
-                    <input
-                      className={`w-full rounded-xl border ${
-                        phoneError || contactMethodError
-                          ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
-                          : 'border-slate-300 dark:border-slate-700 focus:border-pink-500 focus:ring-pink-500'
-                      } bg-white dark:bg-[#0F172A] text-sm focus:ring-1 text-slate-900 dark:text-white p-3`}
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={e => {
-                        const formatted = formatPhoneNumber(e.target.value);
-                        setFormData({ ...formData, phone: formatted });
-                        if (phoneError) setPhoneError('');
-                        if (contactMethodError) setContactMethodError('');
-                      }}
-                      onKeyDown={handlePhoneKeyDown}
-                      placeholder={t.phonePlaceholder}
-                      maxLength={16}
-                      inputMode="tel"
-                      type="tel"
-                    />
-                    {phoneError && (
-                      <p className="text-xs text-rose-500 mt-1 font-medium">{phoneError}</p>
-                    )}
-                  </div>
+                  {(() => {
+                    const phoneInfo = detectPhoneRule(formData.phone);
+                    return (
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <label
+                            className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase"
+                            htmlFor="phone"
+                          >
+                            {t.phoneLabel}
+                          </label>
+                          {phoneInfo.rule ? (
+                            <span className="text-[10px] font-mono text-pink-600 dark:text-pink-400 font-semibold truncate">
+                              {isEs ? phoneInfo.rule.countryEs : phoneInfo.rule.countryEn} (+{phoneInfo.rule.code}) · {phoneInfo.localDigitsCount}/{phoneInfo.rule.maxLocal}
+                            </span>
+                          ) : formData.phone.length > 0 ? (
+                            <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                              {phoneInfo.digits.length}/{phoneInfo.maxTotalDigits}
+                            </span>
+                          ) : null}
+                        </div>
+                        <input
+                          className={`w-full rounded-xl border ${
+                            phoneError || contactMethodError
+                              ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
+                              : 'border-slate-300 dark:border-slate-700 focus:border-pink-500 focus:ring-pink-500'
+                          } bg-white dark:bg-[#0F172A] text-sm font-mono focus:ring-1 text-slate-900 dark:text-white p-3`}
+                          id="phone"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={e => {
+                            const formatted = formatPhoneNumber(e.target.value);
+                            setFormData({ ...formData, phone: formatted });
+                            if (phoneError) setPhoneError('');
+                            if (contactMethodError) setContactMethodError('');
+                          }}
+                          onKeyDown={handlePhoneKeyDown}
+                          placeholder={t.phonePlaceholder}
+                          inputMode="tel"
+                          type="tel"
+                        />
+                        {phoneError && (
+                          <p className="text-xs text-rose-500 mt-1 font-medium">{phoneError}</p>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   <div>
                     <label
