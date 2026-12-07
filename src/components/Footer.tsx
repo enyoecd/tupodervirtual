@@ -92,7 +92,7 @@ export const Footer: React.FC = () => {
                   }}
                   className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
-                  • {isEs ? 'Tickets presenciales empresas en Antofagasta (Redes, Tótems, Roll out, CCTV)' : 'On-site corporate tickets in Antofagasta (Networks, Kiosks, Roll out, CCTV)'}
+                  • {isEs ? 'Tickets presenciales empresas en Antofagasta (Redes, Starlink, Tótems, Roll out, CCTV)' : 'On-site corporate tickets in Antofagasta (Networks, Starlink, Kiosks, Roll out, CCTV)'}
                 </a>
               </li>
               <li>

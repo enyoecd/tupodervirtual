@@ -767,14 +767,17 @@ export const TechnicalSupportPage: React.FC = () => {
 
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {isEs
-                    ? 'Atención técnica en terreno para empresas en informática, sistemas, cableado estructurado de redes, soporte a tótems, equipamiento computacional, roll out, mantenimientos preventivos y correctivos, instalación de periféricos, cámaras de seguridad (CCTV) y alarmas.'
-                    : 'On-site technical support for companies in IT systems, network cabling, self-service kiosks, computer equipment, roll out, preventive/corrective maintenance, peripherals, security cameras (CCTV), and alarm systems.'}
+                    ? 'Atención técnica en terreno para empresas en informática, sistemas, cableado estructurado de redes, instalación de antenas Starlink, AP y enlaces punto a punto, soporte a tótems, equipamiento computacional, roll out, mantenimientos preventivos y correctivos, instalación de periféricos, cámaras de seguridad (CCTV) y alarmas.'
+                    : 'On-site technical support for companies in IT systems, network cabling, Starlink antennas, AP & point-to-point links, self-service kiosks, computer equipment, roll out, preventive/corrective maintenance, peripherals, security cameras (CCTV), and alarm systems.'}
                 </p>
 
                 {/* Capacity Chips */}
                 <div className="flex flex-wrap gap-2 pt-2">
                   <span className="text-[11px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-slate-400">
                     Redes & Conectividad
+                  </span>
+                  <span className="text-[11px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-slate-400">
+                    Starlink, AP & Punto a Punto
                   </span>
                   <span className="text-[11px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-[#1E293B] text-slate-600 dark:text-slate-400">
                     Tótems & Roll Out
@@ -866,17 +869,17 @@ export const TechnicalSupportPage: React.FC = () => {
                   </span>
                 </div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                  {isEs ? 'Cableado de Redes' : 'Structured Cabling'}
+                  {isEs ? 'Redes, Starlink & Antenas AP' : 'Networks, Starlink & AP Antennas'}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {isEs
-                    ? 'Tendido y ordenamiento de cableado estructurado, racks, switches, routers, instalación de AP, redes Wi-Fi, antenas y Starlink.'
-                    : 'Structured cabling installation, racks, switches, routers, AP deployment, Wi-Fi networks, antennas, and Starlink.'}
+                    ? 'Instalación de antenas Starlink, antenas AP, enlaces punto a punto, redes Wi-Fi, tendido de cableado estructurado, racks, switches y routers.'
+                    : 'Installation of Starlink antennas, AP antennas, point-to-point links, Wi-Fi networks, structured cabling, racks, switches, and routers.'}
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-sky-500" />
-                <span>Puntos de red & Racks</span>
+                <Check className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                <span>{isEs ? 'Starlink, AP, Punto a Punto & Racks' : 'Starlink, AP, Point-to-Point & Racks'}</span>
               </div>
             </div>
             </RecordlyReveal>
@@ -1585,6 +1588,7 @@ export const TechnicalSupportPage: React.FC = () => {
                         <option value="soporte-remoto">{isEs ? 'Soporte Remoto Inmediato (Problemas en Equipos / Lentitud)' : 'Immediate Remote Support (Computer Lag / Crashes)'}</option>
                         <option value="ticket-empresas">{isEs ? 'Ticket Presencial Empresas: Informática & Sistemas' : 'Corporate Ticket: IT & Systems'}</option>
                         <option value="redes-cableado">{isEs ? 'Cableado Estructurado de Redes & Conectividad' : 'Structured Network Cabling & Connectivity'}</option>
+                        <option value="starlink-antenas">{isEs ? 'Instalación de Antenas Starlink, AP & Enlaces Punto a Punto' : 'Starlink Antennas, AP & Point-to-Point Links'}</option>
                         <option value="totems-rollout">{isEs ? 'Tótems de Autoservicio, Equipos & Roll Out' : 'Self-Service Kiosks, PCs & Tech Roll Out'}</option>
                         <option value="mantenimiento-empresas">{isEs ? 'Mantenimiento Preventivo / Correctivo Empresarial' : 'Preventive / Corrective Corporate Maintenance'}</option>
                         <option value="perifericos-nuevos">{isEs ? 'Instalación de Equipos Nuevos & Periféricos' : 'New Equipment Setup & Peripherals'}</option>

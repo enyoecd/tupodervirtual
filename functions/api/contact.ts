@@ -94,11 +94,14 @@ const EMAIL_REGEX = /^[^\s@<>()[\]\\,;:\s@"]+@[^\s@<>()[\]\\,;:\s@"]+\.[a-zA-Z]{
 const SERVICE_LABELS: Record<string, string> = {
   // Formulario Principal
   'soporte-tecnico': 'Soporte técnico (PC, notebooks)',
+  'soporte-tecnico-presencial': 'Soporte técnico presencial (PC, notebooks)',
   'soporte-remoto': 'Soporte remoto',
   'tickets-empresas': 'Tickets atenciones para empresa en Antofagasta',
   'redes-cableado': 'Redes, cableado',
+  'starlink-antenas': 'Instalación de antenas Starlink, AP y enlaces punto a punto',
   'camaras-cctv': 'Cámaras de seguridad (CCTV)',
   'sistema-alarma': 'Sistema de alarma',
+  'citofono-web': 'Sistema citófono web para residencias',
   'creacion-web': 'Creación página web para empresas',
   'menu-qr': 'Menú QRs para restaurantes',
   // Formulario Soporte Técnico

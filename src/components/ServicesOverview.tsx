@@ -28,6 +28,10 @@ export const ServicesOverview: React.FC = () => {
           bold: 'Sistemas CCTV y alarmas:',
           rest: 'Instalación y configuración de videovigilancia y seguridad.',
         },
+        {
+          bold: 'Instalación de antenas Starlink y enlaces de red:',
+          rest: 'Instalación y configuración de Starlink, antenas AP, enlaces punto a punto y redes Wi-Fi.',
+        },
       ]
     : [
         {
@@ -45,6 +49,10 @@ export const ServicesOverview: React.FC = () => {
         {
           bold: 'CCTV systems & alarms:',
           rest: 'installation and setup of video surveillance and security systems.',
+        },
+        {
+          bold: 'Starlink antennas & wireless links:',
+          rest: 'installation and setup of Starlink kits, AP antennas, point-to-point links, and Wi-Fi networks.',
         },
       ];
 

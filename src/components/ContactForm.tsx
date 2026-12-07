@@ -559,6 +559,11 @@ export const ContactForm: React.FC = () => {
                   <option value="redes-cableado">
                     {isEs ? 'Redes, cableado' : 'Networks, Cabling'}
                   </option>
+                  <option value="starlink-antenas">
+                    {isEs
+                      ? 'Instalación de antenas Starlink, AP y punto a punto'
+                      : 'Starlink, AP & Point-to-Point Antenna Installation'}
+                  </option>
                   <option value="camaras-cctv">
                     {isEs ? 'Cámaras de seguridad (CCTV)' : 'Security Cameras (CCTV)'}
                   </option>
