@@ -16,13 +16,16 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#1E293B]">
           {/* Brand Description */}
           <div className="lg:col-span-4 space-y-4">
-            <button
-              type="button"
-              onClick={() => navigateTo('home', 'inicio')}
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('home', 'inicio');
+              }}
               className="flex items-center gap-3 text-left cursor-pointer group"
             >
               <img
-                alt="Tu Poder Virtual"
+                alt="Poder Virtual"
                 className="w-10 h-10 object-contain group-hover:scale-105 transition-transform"
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpMALzfOADiw7xdE4q0xRYk3EDqMedECgQLdvCmJj6n17W-j6N1XrvM1MQjMV2kpiICRWvRiotS_Q5hywS0DFwdVRHOaVuNT3a8V1CHh_uW2Unn_SUzF2Pq47XyknXAKlk7Z1LOhSU2tNQTHuHAgEer1HyYCJjlBDCHy_2iemHC4VqvQoFT719DID21RKBU_Q_cDeEFj5nsKBE0GjtlfrU-1A00wulkh0rYq68A6cK_iDljYQ1EDIjQAl5dqfCkoNDBw"
               />
@@ -32,7 +35,7 @@ export const Footer: React.FC = () => {
                   Virtual
                 </span>
               </span>
-            </button>
+            </a>
             <p className="text-sm text-slate-400 leading-relaxed">
               {t.desc}
             </p>
@@ -56,80 +59,113 @@ export const Footer: React.FC = () => {
           {/* Soporte Técnico Column */}
           <div className="lg:col-span-4 space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-              {isEs ? 'Soporte TI' : 'IT Support'}
+              <a
+                href="/soporte-tecnico"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('technical-support');
+                }}
+                className="hover:text-sky-400 transition-colors"
+              >
+                {isEs ? 'Soporte Técnico' : 'Technical Support'}
+              </a>
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Reparación y mantenimiento de software (PC y notebooks) con respaldo seguro' : 'Software maintenance & repair for PCs & laptops with secure backup'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Tickets presenciales empresas en Antofagasta (Redes, Tótems, Roll out, CCTV)' : 'On-site corporate tickets in Antofagasta (Networks, Kiosks, Roll out, CCTV)'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Formateo e instalación de Windows' : 'Windows installation and driver configuration'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Instalación y configuración de software' : 'Software setup and licensing config'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Eliminación de virus y malware' : 'Malware isolation and removal'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Optimización de computadores y aceleración' : 'Computer system optimization'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Recuperación de datos y diagnóstico' : 'Data recovery and diagnostics'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('technical-support')}
-                  className="hover:text-sky-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/soporte-tecnico"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('technical-support');
+                  }}
+                  className="hover:text-sky-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Asistencia y soporte técnico remoto' : 'Remote desktop technical support'}
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -137,62 +173,89 @@ export const Footer: React.FC = () => {
           {/* Soluciones Web Column */}
           <div className="lg:col-span-4 space-y-3">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-              {isEs ? 'Desarrollo Web' : 'Web Development'}
+              <a
+                href="/desarrollo-web"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('web-design');
+                }}
+                className="hover:text-pink-400 transition-colors"
+              >
+                {isEs ? 'Desarrollo Web' : 'Web Development'}
+              </a>
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-400">
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('web-design')}
-                  className="hover:text-pink-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/desarrollo-web"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('web-design');
+                  }}
+                  className="hover:text-pink-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Creación de páginas web para empresas y negocios' : 'Corporate website design and development'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('web-design')}
-                  className="hover:text-pink-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/desarrollo-web"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('web-design');
+                  }}
+                  className="hover:text-pink-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Diseño de sitios web profesionales' : 'High-impact professional websites'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('web-design')}
-                  className="hover:text-pink-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/desarrollo-web"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('web-design');
+                  }}
+                  className="hover:text-pink-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Creación de menús digitales para restaurantes' : 'Interactive QR digital menus for restaurants'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('web-design')}
-                  className="hover:text-pink-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/desarrollo-web"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('web-design');
+                  }}
+                  className="hover:text-pink-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Soluciones web personalizadas para PyMEs' : 'Tailored web solutions for SMEs'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('web-design')}
-                  className="hover:text-pink-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/desarrollo-web"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('web-design');
+                  }}
+                  className="hover:text-pink-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Sitios 100% responsivos optimizados para PC, celulares y tablets' : '100% responsive design for PCs, phones & tablets'}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('home', 'cobertura')}
-                  className="hover:text-amber-400 transition-colors text-left cursor-pointer"
+                <a
+                  href="/#cobertura"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('home', 'cobertura');
+                  }}
+                  className="hover:text-amber-400 transition-colors text-left cursor-pointer block"
                 >
                   • {isEs ? 'Atención Presencial en Antofagasta y Remota' : 'On-site Antofagasta & global remote support'}
-                </button>
+                </a>
               </li>
             </ul>
           </div>

@@ -21,19 +21,69 @@ import { MatrixPasswordGate } from './components/matrix/MatrixPasswordGate';
 const AppContent: React.FC = () => {
   const { currentPage, isEnyoAuthorized, isPreUnlocked, unlockEnyo } = useApp();
 
-  // Prevención de indexación web para /enyo (noindex, nofollow)
+  // Sincronización dinámica de metadatos SEO (title, description, canonical, OpenGraph y robots) por ruta
   useEffect(() => {
-    let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-    if (currentPage === 'tools-online') {
-      if (!robotsMeta) {
-        robotsMeta = document.createElement('meta');
-        robotsMeta.name = 'robots';
-        document.head.appendChild(robotsMeta);
+    const seoByPage: Record<
+      string,
+      { title: string; description: string; canonical: string; robots: string }
+    > = {
+      home: {
+        title: 'Desarrollo Web y Soporte Técnico – Poder Virtual',
+        description:
+          'Poder Virtual: soporte técnico computacional presencial y remoto, desarrollo de páginas web profesionales y menús digitales QR para empresas y PyMEs en Chile.',
+        canonical: 'https://podervirtual.com/',
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      },
+      'technical-support': {
+        title: 'Soporte Técnico Computacional y Remoto – Poder Virtual',
+        description:
+          'Soporte técnico de software, optimización de PC y notebooks, respaldo seguro, asistencia remota en todo Chile y tickets presenciales para empresas en Antofagasta.',
+        canonical: 'https://podervirtual.com/soporte-tecnico',
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      },
+      'web-design': {
+        title: 'Desarrollo Web Profesional y Menús QR – Poder Virtual',
+        description:
+          'Creación de páginas web profesionales, sitios corporativos 100% responsivos y menús digitales interactivos QR y NFC para restaurantes, PyMEs y empresas.',
+        canonical: 'https://podervirtual.com/desarrollo-web',
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      },
+      'tools-online': {
+        title: 'Acceso Privado – Poder Virtual',
+        description: 'Área privada de herramientas.',
+        canonical: 'https://podervirtual.com/',
+        robots: 'noindex, nofollow, noarchive, nosnippet',
+      },
+    };
+
+    const meta = seoByPage[currentPage] || seoByPage.home;
+    document.title = meta.title;
+
+    const setMeta = (selector: string, attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.querySelector(selector) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
       }
-      robotsMeta.content = 'noindex, nofollow, noarchive, nosnippet';
-    } else if (robotsMeta) {
-      robotsMeta.content = 'index, follow';
+      el.content = value;
+    };
+
+    setMeta('meta[name="robots"]', 'name', 'robots', meta.robots);
+    setMeta('meta[name="description"]', 'name', 'description', meta.description);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', meta.title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', meta.description);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', meta.canonical);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.rel = 'canonical';
+      document.head.appendChild(canonicalEl);
     }
+    canonicalEl.href = meta.canonical;
   }, [currentPage]);
 
   // Cuando se accede a /enyo sin autenticar, se muestra SOLAMENTE la pantalla en negro estilo Neo Matrix.

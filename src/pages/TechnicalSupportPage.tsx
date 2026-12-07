@@ -174,7 +174,15 @@ export const TechnicalSupportPage: React.FC = () => {
             .filter(Boolean)
             .filter(seg => {
               const s = seg.toLowerCase();
-              return s !== 'index.html' && s !== 'enyo' && s !== 'enjo';
+              return (
+                s !== 'index.html' &&
+                s !== 'enyo' &&
+                s !== 'enjo' &&
+                s !== 'soporte-tecnico' &&
+                s !== 'soporte-tecnico.html' &&
+                s !== 'desarrollo-web' &&
+                s !== 'desarrollo-web.html'
+              );
             });
           basePath = segments.length > 0 ? '/' + segments.join('/') : '';
         }

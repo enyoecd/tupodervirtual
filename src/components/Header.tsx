@@ -138,7 +138,7 @@ export const Header: React.FC = () => {
           <a
             className="flex items-center shrink-0 group cursor-pointer"
             data-purpose="site-brand"
-            href="#inicio"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
               setActiveSection('inicio');

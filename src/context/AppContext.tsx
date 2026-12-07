@@ -28,46 +28,79 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPageState] = useState<PageType>(() => {
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash.toLowerCase();
-      const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-      const search = window.location.search.toLowerCase();
+const getRepoBase = (): string => {
+  if (typeof window === 'undefined') return '';
+  const isGithub = window.location.hostname.indexOf('github.io') !== -1;
+  if (!isGithub) return '';
+  const segments = window.location.pathname.split('/').filter(Boolean);
+  const first = (segments[0] || '').toLowerCase();
+  if (
+    first &&
+    first !== 'enyo' &&
+    first !== 'enjo' &&
+    first !== 'soporte-tecnico' &&
+    first !== 'desarrollo-web'
+  ) {
+    return '/' + segments[0];
+  }
+  return '';
+};
 
-      if (
-        pathname === '/enyo' ||
-        pathname === '/enjo' ||
-        pathname.endsWith('/enyo') ||
-        pathname.endsWith('/enjo') ||
-        pathname.includes('/enyo') ||
-        pathname.includes('/enjo') ||
-        hash === '#enyo' ||
-        hash === '#enjo' ||
-        hash === '#/enyo' ||
-        hash === '#/enjo' ||
-        hash.startsWith('#enyo') ||
-        hash.startsWith('#enjo') ||
-        hash.startsWith('#/enyo') ||
-        hash.startsWith('#/enjo') ||
-        hash.includes('enyo') ||
-        hash.includes('enjo') ||
-        hash.startsWith('#herramientas-online') ||
-        hash.startsWith('#pagina-herramientas') ||
-        search.includes('enyo') ||
-        search.includes('enjo')
-      ) {
-        return 'tools-online';
-      }
-      if (hash.startsWith('#pagina-desarrollo-web') || hash.startsWith('#pagina-diseno-web')) {
-        return 'web-design';
-      }
-      if (hash.startsWith('#pagina-soporte-tecnico') || hash.startsWith('#pagina-soporte-remoto')) {
-        return 'technical-support';
-      }
-    }
-    return 'home';
-  });
+const resolvePageFromLocation = (): PageType => {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash.toLowerCase();
+  const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  const search = window.location.search.toLowerCase();
+
+  if (
+    pathname === '/enyo' ||
+    pathname === '/enjo' ||
+    pathname.endsWith('/enyo') ||
+    pathname.endsWith('/enjo') ||
+    pathname.includes('/enyo') ||
+    pathname.includes('/enjo') ||
+    hash === '#enyo' ||
+    hash === '#enjo' ||
+    hash === '#/enyo' ||
+    hash === '#/enjo' ||
+    hash.startsWith('#enyo') ||
+    hash.startsWith('#enjo') ||
+    hash.startsWith('#/enyo') ||
+    hash.startsWith('#/enjo') ||
+    hash.includes('enyo') ||
+    hash.includes('enjo') ||
+    hash.startsWith('#herramientas-online') ||
+    hash.startsWith('#pagina-herramientas') ||
+    search.includes('enyo') ||
+    search.includes('enjo')
+  ) {
+    return 'tools-online';
+  }
+  if (
+    pathname === '/desarrollo-web' ||
+    pathname === '/desarrollo-web.html' ||
+    pathname.endsWith('/desarrollo-web') ||
+    pathname.endsWith('/desarrollo-web.html') ||
+    hash.startsWith('#pagina-desarrollo-web') ||
+    hash.startsWith('#pagina-diseno-web')
+  ) {
+    return 'web-design';
+  }
+  if (
+    pathname === '/soporte-tecnico' ||
+    pathname === '/soporte-tecnico.html' ||
+    pathname.endsWith('/soporte-tecnico') ||
+    pathname.endsWith('/soporte-tecnico.html') ||
+    hash.startsWith('#pagina-soporte-tecnico') ||
+    hash.startsWith('#pagina-soporte-remoto')
+  ) {
+    return 'technical-support';
+  }
+  return 'home';
+};
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [currentPage, setCurrentPageState] = useState<PageType>(() => resolvePageFromLocation());
 
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
@@ -123,44 +156,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Sync with browser URL hash and path
   useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash.toLowerCase();
-      const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-      const search = window.location.search.toLowerCase();
+    const handleRouteSync = () => {
+      const resolvedPage = resolvePageFromLocation();
+      setCurrentPageState(resolvedPage);
 
-      if (
-        pathname === '/enyo' ||
-        pathname === '/enjo' ||
-        pathname.endsWith('/enyo') ||
-        pathname.endsWith('/enjo') ||
-        pathname.includes('/enyo') ||
-        pathname.includes('/enjo') ||
-        hash === '#enyo' ||
-        hash === '#enjo' ||
-        hash === '#/enyo' ||
-        hash === '#/enjo' ||
-        hash.startsWith('#enyo') ||
-        hash.startsWith('#enjo') ||
-        hash.startsWith('#/enyo') ||
-        hash.startsWith('#/enjo') ||
-        hash.includes('enyo') ||
-        hash.includes('enjo') ||
-        hash.startsWith('#herramientas-online') ||
-        hash.startsWith('#pagina-herramientas') ||
-        search.includes('enyo') ||
-        search.includes('enjo')
-      ) {
-        setCurrentPageState('tools-online');
-        return;
-      }
-      if (hash.startsWith('#pagina-desarrollo-web') || hash.startsWith('#pagina-diseno-web')) {
-        setCurrentPageState('web-design');
-      } else if (hash.startsWith('#pagina-soporte-tecnico') || hash.startsWith('#pagina-soporte-remoto')) {
-        setCurrentPageState('technical-support');
-      } else {
-        setCurrentPageState('home');
+      if (resolvedPage === 'home') {
+        const hash = window.location.hash.toLowerCase();
         const targetId = hash.replace(/^#/, '');
-        if (targetId && targetId !== 'inicio') {
+        if (targetId && targetId !== 'inicio' && !targetId.startsWith('pagina-')) {
           setTimeout(() => {
             let el = document.getElementById(targetId);
             if (targetId === 'contacto' && document.getElementById('solicitar-cotizacion')) {
@@ -177,12 +180,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     };
 
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    window.addEventListener('popstate', handleHash);
+    handleRouteSync();
+    window.addEventListener('hashchange', handleRouteSync);
+    window.addEventListener('popstate', handleRouteSync);
     return () => {
-      window.removeEventListener('hashchange', handleHash);
-      window.removeEventListener('popstate', handleHash);
+      window.removeEventListener('hashchange', handleRouteSync);
+      window.removeEventListener('popstate', handleRouteSync);
     };
   }, []);
 
@@ -214,30 +217,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const navigateTo = useCallback((page: PageType, targetHash?: string) => {
     setCurrentPageState(page);
     const cleanHash = targetHash ? targetHash.replace(/^#/, '') : '';
+    const repoBase = getRepoBase();
 
-    if (page === 'web-design') {
-      window.location.hash = cleanHash || 'pagina-desarrollo-web';
-    } else if (page === 'technical-support') {
-      window.location.hash = cleanHash || 'pagina-soporte-tecnico';
-    } else if (page === 'tools-online') {
-      window.location.hash = cleanHash || 'enyo';
-    } else {
-      // Al volver al inicio, si la URL contenía /enyo o /enjo en el pathname, restaurar la ruta raíz
-      if (typeof window !== 'undefined') {
-        const path = window.location.pathname;
-        if (path.toLowerCase().includes('enyo') || path.toLowerCase().includes('enjo')) {
-          const isGithub = window.location.hostname.indexOf('github.io') !== -1;
-          const segments = path.split('/').filter(Boolean);
-          const repoBase = (isGithub && segments.length > 0 && segments[0].toLowerCase() !== 'enyo' && segments[0].toLowerCase() !== 'enjo')
-            ? '/' + segments[0]
+    if (typeof window !== 'undefined') {
+      if (page === 'web-design') {
+        const hashPart =
+          cleanHash && cleanHash !== 'pagina-desarrollo-web' && cleanHash !== 'pagina-diseno-web'
+            ? `#${cleanHash}`
             : '';
-          const targetPath = repoBase ? repoBase + '/' : '/';
-          try {
-            window.history.pushState(null, '', targetPath);
-          } catch (e) {}
+        try {
+          window.history.pushState(null, '', `${repoBase}/desarrollo-web${hashPart}`);
+        } catch {
+          window.location.hash = cleanHash || 'pagina-desarrollo-web';
+        }
+      } else if (page === 'technical-support') {
+        const hashPart =
+          cleanHash && cleanHash !== 'pagina-soporte-tecnico' && cleanHash !== 'pagina-soporte-remoto'
+            ? `#${cleanHash}`
+            : '';
+        try {
+          window.history.pushState(null, '', `${repoBase}/soporte-tecnico${hashPart}`);
+        } catch {
+          window.location.hash = cleanHash || 'pagina-soporte-tecnico';
+        }
+      } else if (page === 'tools-online') {
+        window.location.hash = cleanHash || 'enyo';
+      } else {
+        const rootPath = repoBase ? `${repoBase}/` : '/';
+        const hashPart = cleanHash && cleanHash !== 'inicio' ? `#${cleanHash}` : '';
+        try {
+          window.history.pushState(null, '', `${rootPath}${hashPart}`);
+        } catch {
+          window.location.hash = cleanHash || 'inicio';
         }
       }
-      window.location.hash = cleanHash || 'inicio';
     }
 
     if (cleanHash && cleanHash !== 'inicio') {

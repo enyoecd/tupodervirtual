@@ -121,14 +121,18 @@ export const ServicesOverview: React.FC = () => {
             </div>
 
             <div className="pt-8 mt-6 border-t border-slate-200 dark:border-[#1E293B] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => navigateTo('technical-support')}
+              <a
+                href="/soporte-tecnico"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('technical-support');
+                }}
+                aria-label={language === 'ES' ? 'Soporte Técnico - Más información' : 'Technical Support - Learn more'}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-blue-600/25 hover:scale-105 cursor-pointer"
               >
                 <span>{language === 'ES' ? 'Más información' : 'Learn more'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={() => {
@@ -193,14 +197,18 @@ export const ServicesOverview: React.FC = () => {
             </div>
 
             <div className="pt-8 mt-6 border-t border-slate-200 dark:border-[#1E293B] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => navigateTo('web-design')}
+              <a
+                href="/desarrollo-web"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('web-design');
+                }}
+                aria-label={language === 'ES' ? 'Desarrollo Web - Más información' : 'Web Development - Learn more'}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-pink-600/25 hover:scale-105 cursor-pointer"
               >
                 <span>{language === 'ES' ? 'Más información' : 'Learn more'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={() => {

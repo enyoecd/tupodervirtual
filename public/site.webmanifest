@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Tu Poder Virtual",
-  "short_name": "TPV",
-  "description": "Tu Poder Virtual: Desarrollo Web Profesional, Menús Digitales QR/NFC y Soporte Técnico Computacional. Atención presencial y asistencia remota.",
+  "name": "Poder Virtual",
+  "short_name": "Poder Virtual",
+  "description": "Poder Virtual: soporte técnico computacional presencial y remoto, desarrollo de páginas web profesionales y menús digitales QR para empresas y PyMEs en Chile.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
