@@ -24,6 +24,8 @@ import {
   ArrowUp,
   ArrowDown,
   Check,
+  Search,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { MatrixPasswordGate } from '../components/matrix/MatrixPasswordGate';
@@ -40,6 +42,68 @@ import {
 
 const STORAGE_KEY = 'tpv_managed_links_v1';
 
+const RUSTDESK_LINK: ManagedLink = {
+  id: 'sdown-rustdesk',
+  section: 'software-downloads',
+  title: 'RustDesk',
+  url: 'https://rustdesk.com/download',
+  description:
+    'Escritorio remoto de código abierto, rápido y cifrado de extremo a extremo. Alternativa libre a AnyDesk y TeamViewer.',
+  tag: 'Soporte Remoto',
+  badgeColor: 'border-indigo-500/30 text-indigo-400 bg-indigo-500/10',
+  order_index: 1,
+};
+
+/**
+ * Inserta RustDesk automáticamente entre AnyDesk y TeamViewer si aún no existe en la lista guardada/D1.
+ */
+const ensureRustDeskBetweenAnyDeskAndTeamViewer = (
+  list: ManagedLink[]
+): { list: ManagedLink[]; inserted: boolean; reorderedPayload: { id: string; order_index: number }[] } => {
+  const alreadyHasRustDesk = list.some(
+    (item) =>
+      item.id === 'sdown-rustdesk' ||
+      item.title.toLowerCase().includes('rustdesk') ||
+      item.url.toLowerCase().includes('rustdesk')
+  );
+  if (alreadyHasRustDesk) {
+    return { list, inserted: false, reorderedPayload: [] };
+  }
+
+  const downloads = list
+    .filter((l) => l.section === 'software-downloads')
+    .sort((a, b) => a.order_index - b.order_index);
+  const others = list.filter((l) => l.section !== 'software-downloads');
+
+  const anyDeskIdx = downloads.findIndex((l) => l.title.toLowerCase().includes('anydesk'));
+  const insertAt = anyDeskIdx >= 0 ? anyDeskIdx + 1 : 0;
+
+  const updatedDownloads = [...downloads];
+  updatedDownloads.splice(insertAt, 0, { ...RUSTDESK_LINK });
+
+  const normalizedDownloads = updatedDownloads.map((item, idx) => ({
+    ...item,
+    order_index: idx,
+  }));
+
+  const reorderedPayload = normalizedDownloads.map((item) => ({
+    id: item.id,
+    order_index: item.order_index,
+  }));
+
+  return {
+    list: [...others, ...normalizedDownloads],
+    inserted: true,
+    reorderedPayload,
+  };
+};
+
+const normalizeSearchText = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 export const ToolsOnlinePage: React.FC = () => {
   const { navigateTo, isEnyoAuthorized, isPreUnlocked, unlockEnyo, lockEnyo } = useApp();
 
@@ -51,7 +115,7 @@ export const ToolsOnlinePage: React.FC = () => {
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
+            return ensureRustDeskBetweenAnyDeskAndTeamViewer(parsed).list;
           }
         }
       } catch (err) {
@@ -63,11 +127,24 @@ export const ToolsOnlinePage: React.FC = () => {
 
   const [isD1Connected, setIsD1Connected] = useState(false);
 
+  // Buscador global en tiempo real
+  const [searchQuery, setSearchQuery] = useState('');
+
   // Cargar enlaces al iniciar desde Cloudflare D1 (/api/links) o local
   useEffect(() => {
-    linksService.fetchLinks().then(({ links: fetched, isFromD1 }) => {
-      setLinks(fetched);
+    linksService.fetchLinks().then(async ({ links: fetched, isFromD1 }) => {
+      const { list, inserted, reorderedPayload } = ensureRustDeskBetweenAnyDeskAndTeamViewer(fetched);
+      setLinks(list);
       setIsD1Connected(isFromD1);
+      if (inserted && isFromD1) {
+        const rustDeskItem = list.find((l) => l.id === 'sdown-rustdesk');
+        if (rustDeskItem) {
+          await linksService.createLink(rustDeskItem);
+          if (reorderedPayload.length > 0) {
+            await linksService.reorderLinks(reorderedPayload);
+          }
+        }
+      }
     });
   }, []);
 
@@ -106,6 +183,61 @@ export const ToolsOnlinePage: React.FC = () => {
       .filter((l) => l.section === sectionKey)
       .sort((a, b) => a.order_index - b.order_index);
   };
+
+  const normalizedQuery = normalizeSearchText(searchQuery.trim());
+  const isSearching = normalizedQuery.length > 0;
+
+  const matchesSearchTerms = (...fields: Array<string | undefined | null>): boolean => {
+    if (!isSearching) return true;
+    const haystack = normalizeSearchText(fields.filter(Boolean).join(' '));
+    return normalizedQuery.split(/\s+/).every((term) => haystack.includes(term));
+  };
+
+  const getFilteredSectionLinks = (sectionKey: LinkSectionKey): ManagedLink[] => {
+    return getSectionLinks(sectionKey).filter((item) =>
+      matchesSearchTerms(item.title, item.description, item.tag, item.provider, item.url)
+    );
+  };
+
+  const blogSoftwareItems = getFilteredSectionLinks('blog-software');
+  const favoriteWebsiteItems = getFilteredSectionLinks('favorite-websites');
+  const onlineUtilityItems = getFilteredSectionLinks('online-utilities');
+  const softwareDownloadItems = getFilteredSectionLinks('software-downloads');
+  const youtubeItems = getFilteredSectionLinks('youtube');
+  const musicItems = getFilteredSectionLinks('music');
+
+  const showBlogCard = matchesSearchTerms(
+    'Blog Oficial',
+    'Tu Poder Virtual',
+    'blogspot.com',
+    'guías técnicas artículos informática descargas software recomendaciones',
+    'https://tupodervirtual.blogspot.com/'
+  );
+  const showTelegramCard = matchesSearchTerms(
+    'Telegram',
+    '@enyoecd',
+    'Mensajería Segura',
+    'Contacto directo soporte inmediato consultas asistencia rápida',
+    'https://t.me/enyoecd'
+  );
+  const showWhatsAppCard = matchesSearchTerms(
+    'WhatsApp',
+    'WhatsApp Directo',
+    '+56 9 8767 6879',
+    'Chat atención presencial remota empresas particulares Antofagasta',
+    'https://wa.me/56987676879'
+  );
+  const contactCardsCount =
+    (showBlogCard ? 1 : 0) + (showTelegramCard ? 1 : 0) + (showWhatsAppCard ? 1 : 0);
+
+  const totalMatches =
+    blogSoftwareItems.length +
+    favoriteWebsiteItems.length +
+    onlineUtilityItems.length +
+    softwareDownloadItems.length +
+    youtubeItems.length +
+    musicItems.length +
+    contactCardsCount;
 
   // Abrir modal para crear
   const handleOpenAddModal = (sectionKey?: LinkSectionKey) => {
@@ -338,7 +470,7 @@ export const ToolsOnlinePage: React.FC = () => {
                 Plataforma Personal de Gestión
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-                Herramientas y utilidades online
+                Herramientas online
               </h1>
               <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed">
                 Centro de comando y panel personal con accesos directos seleccionados para diagnóstico informático,
@@ -429,26 +561,61 @@ export const ToolsOnlinePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Banner explicativo del Modo Edición */}
-          {isEditMode && (
-            <div className="mt-6 p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-emerald-300">
-              <div className="flex items-center gap-2.5">
-                <GripVertical className="w-4 h-4 text-emerald-400 animate-pulse" />
-                <span>
-                  <strong>Modo Edición Activado:</strong> Arrastra desde el icono de agarre ⋮⋮ para reordenar, o usa los botones para editar ✎, eliminar 🗑 o mover ↑↓.
-                </span>
-              </div>
-              <button
-                onClick={() => setIsEditMode(false)}
-                className="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition-colors shrink-0 cursor-pointer"
-              >
-                Listo / Cerrar Edición
-              </button>
+          {/* Buscador global en tiempo real */}
+          <div className="mt-6">
+            <div className="relative flex items-center">
+              <Search className="w-4 h-4 text-emerald-400 absolute left-4 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar en todas las secciones (Drive, Mega, RustDesk, AnyDesk, Ninite, VirusTotal, Spotify...)"
+                aria-label="Buscar herramientas y enlaces"
+                className="w-full pl-11 pr-28 py-3.5 rounded-2xl bg-slate-900/95 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder:text-slate-500 font-mono outline-none transition-all shadow-lg"
+              />
+              {isSearching && (
+                <div className="absolute right-3 flex items-center gap-2">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                    {totalMatches} {totalMatches === 1 ? 'resultado' : 'resultados'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Limpiar búsqueda"
+                    aria-label="Limpiar búsqueda"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
+        {/* Estado sin resultados al buscar */}
+        {isSearching && totalMatches === 0 && (
+          <div className="mb-14 p-10 rounded-2xl bg-slate-900/80 border border-slate-800 text-center space-y-3">
+            <Search className="w-8 h-8 text-slate-500 mx-auto" />
+            <p className="text-base font-bold text-slate-200">
+              No se encontraron coincidencias para "{searchQuery.trim()}"
+            </p>
+            <p className="text-xs font-mono text-slate-400">
+              Prueba con otro nombre, proveedor o categoría (ej. Drive, Mega, RustDesk, AnyDesk, ISO, APK, PDF).
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+              Limpiar búsqueda
+            </button>
+          </div>
+        )}
+
         {/* 1. SECCIÓN: Repositorios de Software del Blog (LISTA VERTICAL) */}
+        {(!isSearching || blogSoftwareItems.length > 0) && (
         <section className="mb-14">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
@@ -478,7 +645,7 @@ export const ToolsOnlinePage: React.FC = () => {
 
           {/* LISTA VERTICAL: una debajo de la otra */}
           <div className="flex flex-col gap-2.5">
-            {getSectionLinks('blog-software').map((item, idx, arr) => {
+            {blogSoftwareItems.map((item, idx, arr) => {
               const isBeingDragged = draggedLinkId === item.id;
               const isDropTarget = dragOverLinkId === item.id;
 
@@ -596,8 +763,10 @@ export const ToolsOnlinePage: React.FC = () => {
             })}
           </div>
         </section>
+        )}
 
         {/* 2. SECCIÓN: Web Favoritas del Blog (EN FORMATO TARJETITAS) */}
+        {(!isSearching || favoriteWebsiteItems.length > 0) && (
         <section className="mb-14">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
@@ -626,7 +795,7 @@ export const ToolsOnlinePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {getSectionLinks('favorite-websites').map((tool, idx, arr) => {
+            {favoriteWebsiteItems.map((tool, idx, arr) => {
               const isBeingDragged = draggedLinkId === tool.id;
               const isDropTarget = dragOverLinkId === tool.id;
 
@@ -737,8 +906,10 @@ export const ToolsOnlinePage: React.FC = () => {
             })}
           </div>
         </section>
+        )}
 
         {/* 3. SECCIÓN: Páginas y Utilidades Web Online */}
+        {(!isSearching || onlineUtilityItems.length > 0) && (
         <section className="mb-14">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
@@ -767,7 +938,7 @@ export const ToolsOnlinePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {getSectionLinks('online-utilities').map((tool, idx, arr) => {
+            {onlineUtilityItems.map((tool, idx, arr) => {
               const isBeingDragged = draggedLinkId === tool.id;
               const isDropTarget = dragOverLinkId === tool.id;
 
@@ -878,8 +1049,10 @@ export const ToolsOnlinePage: React.FC = () => {
             })}
           </div>
         </section>
+        )}
 
         {/* 4. SECCIÓN: Software de Descarga Esencial */}
+        {(!isSearching || softwareDownloadItems.length > 0) && (
         <section className="mb-14">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
@@ -908,7 +1081,7 @@ export const ToolsOnlinePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {getSectionLinks('software-downloads').map((soft, idx, arr) => {
+            {softwareDownloadItems.map((soft, idx, arr) => {
               const isBeingDragged = draggedLinkId === soft.id;
               const isDropTarget = dragOverLinkId === soft.id;
 
@@ -1019,8 +1192,10 @@ export const ToolsOnlinePage: React.FC = () => {
             })}
           </div>
         </section>
+        )}
 
         {/* 5. SECCIÓN: Canal de YouTube & Recursos Multimedia */}
+        {(!isSearching || youtubeItems.length > 0) && (
         <section className="mb-14">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
@@ -1049,7 +1224,7 @@ export const ToolsOnlinePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {getSectionLinks('youtube').map((yt, idx, arr) => {
+            {youtubeItems.map((yt, idx, arr) => {
               const isBeingDragged = draggedLinkId === yt.id;
               const isDropTarget = dragOverLinkId === yt.id;
 
@@ -1152,8 +1327,10 @@ export const ToolsOnlinePage: React.FC = () => {
             })}
           </div>
         </section>
+        )}
 
         {/* 6. SECCIÓN: Mi Música en Plataformas */}
+        {(!isSearching || musicItems.length > 0) && (
         <section className="mb-14">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
@@ -1182,7 +1359,7 @@ export const ToolsOnlinePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {getSectionLinks('music').map((item, idx, arr) => {
+            {musicItems.map((item, idx, arr) => {
               const isBeingDragged = draggedLinkId === item.id;
               const isDropTarget = dragOverLinkId === item.id;
 
@@ -1285,8 +1462,10 @@ export const ToolsOnlinePage: React.FC = () => {
             })}
           </div>
         </section>
+        )}
 
         {/* 7. SECCIÓN: Blog Oficial, Telegram & WhatsApp (Accesos Principales) - Al Final */}
+        {(!isSearching || contactCardsCount > 0) && (
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
@@ -1304,6 +1483,7 @@ export const ToolsOnlinePage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Tarjeta 1: Blog Oficial */}
+            {showBlogCard && (
             <a
               href="https://tupodervirtual.blogspot.com/"
               target="_blank"
@@ -1332,8 +1512,10 @@ export const ToolsOnlinePage: React.FC = () => {
                 <span>→</span>
               </div>
             </a>
+            )}
 
             {/* Tarjeta 2: Telegram */}
+            {showTelegramCard && (
             <a
               href="https://t.me/enyoecd"
               target="_blank"
@@ -1362,8 +1544,10 @@ export const ToolsOnlinePage: React.FC = () => {
                 <span>→</span>
               </div>
             </a>
+            )}
 
             {/* Tarjeta 3: WhatsApp */}
+            {showWhatsAppCard && (
             <a
               href="https://wa.me/56987676879"
               target="_blank"
@@ -1392,8 +1576,10 @@ export const ToolsOnlinePage: React.FC = () => {
                 <span>→</span>
               </div>
             </a>
+            )}
           </div>
         </section>
+        )}
 
         {/* Footer info note */}
         <div className="p-4 rounded-xl bg-slate-900 border border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 font-mono">

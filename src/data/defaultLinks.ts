@@ -446,6 +446,16 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     order_index: 0,
   },
   {
+    id: 'sdown-rustdesk',
+    section: 'software-downloads',
+    title: 'RustDesk',
+    url: 'https://rustdesk.com/download',
+    description: 'Escritorio remoto de código abierto, rápido y cifrado de extremo a extremo. Alternativa libre a AnyDesk y TeamViewer.',
+    tag: 'Soporte Remoto',
+    badgeColor: 'border-indigo-500/30 text-indigo-400 bg-indigo-500/10',
+    order_index: 1,
+  },
+  {
     id: 'sdown-2',
     section: 'software-downloads',
     title: 'TeamViewer',
@@ -453,7 +463,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Solución empresarial de acceso remoto, colaboración y mantenimiento seguro con soporte bidireccional.',
     tag: 'Soporte Remoto',
     badgeColor: 'border-blue-500/30 text-blue-400 bg-blue-500/10',
-    order_index: 1,
+    order_index: 2,
   },
   {
     id: 'sdown-3',
@@ -463,7 +473,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Monitoreo profesional de hardware en tiempo real: temperaturas, voltajes, salud de batería y sensores.',
     tag: 'Diagnóstico & Sensores',
     badgeColor: 'border-amber-500/30 text-amber-400 bg-amber-500/10',
-    order_index: 2,
+    order_index: 3,
   },
   {
     id: 'sdown-4',
@@ -473,7 +483,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Utilidad indispensable para evaluar la salud S.M.A.R.T. y temperatura de discos duros HDD y unidades SSD / NVMe.',
     tag: 'Almacenamiento / SSD',
     badgeColor: 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10',
-    order_index: 3,
+    order_index: 4,
   },
   {
     id: 'sdown-5',
@@ -483,7 +493,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Herramienta de creación de medios USB booteables para formateo e instalación de Windows, Linux y UEFI.',
     tag: 'Sistemas Operativos',
     badgeColor: 'border-purple-500/30 text-purple-400 bg-purple-500/10',
-    order_index: 4,
+    order_index: 5,
   },
   {
     id: 'sdown-6',
@@ -493,7 +503,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Compresor y descompresor libre de archivos con ratio de compresión ultra alto (.7z, .zip, .rar, .tar, .iso).',
     tag: 'Utilidad Esencial',
     badgeColor: 'border-cyan-500/30 text-cyan-400 bg-cyan-500/10',
-    order_index: 5,
+    order_index: 6,
   },
   {
     id: 'sdown-7',
@@ -503,7 +513,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Desinstalador avanzado que rastrea y borra claves de registro huérfanas y restos de programas resistentes.',
     tag: 'Mantenimiento PC',
     badgeColor: 'border-teal-500/30 text-teal-400 bg-teal-500/10',
-    order_index: 6,
+    order_index: 7,
   },
   {
     id: 'sdown-8',
@@ -513,7 +523,7 @@ export const INITIAL_MANAGED_LINKS: ManagedLink[] = [
     description: 'Editor de código fuente multiplataforma y extensible para desarrollo web, scripts y terminal integrada.',
     tag: 'Desarrollo / Código',
     badgeColor: 'border-sky-500/30 text-sky-400 bg-sky-500/10',
-    order_index: 7,
+    order_index: 8,
   },
 
   // 5. Canal de YouTube
