@@ -163,12 +163,20 @@ export const ensureAuthTables = async (db: D1Database): Promise<void> => {
     .prepare(`CREATE INDEX IF NOT EXISTS idx_enyo_resets_user ON enyo_password_resets(user_id)`)
     .run();
 
-  // Sembrar automáticamente el administrador inicial (enyo) si aún no existe ningún admin.
-  // Usa '!PENDING_PASSWORD_RESET!' para impedir login hasta que establezca su clave vía recuperación por correo.
+  // Sembrar automáticamente el superadministrador inicial (enyo) y el usuario de prueba/colaborador (usuario).
+  // 'enyo' usa '!PENDING_PASSWORD_RESET!' para exigir recuperación por correo;
+  // 'usuario' inicia con clave 'usuario' (rol 'editor': solo puede agregar enlaces en 'Enlaces Usuario') y se cifra en su primer login.
   await db
     .prepare(
       `INSERT OR IGNORE INTO enyo_users (id, username, email, password_hash, role, is_active)
        VALUES ('usr-admin-enyo', 'enyo', 'enyoecd@gmail.com', '!PENDING_PASSWORD_RESET!', 'admin', 1)`
+    )
+    .run();
+
+  await db
+    .prepare(
+      `INSERT OR IGNORE INTO enyo_users (id, username, email, password_hash, role, is_active)
+       VALUES ('usr-usuario-enyo', 'usuario', 'usuario@podervirtual.com', 'usuario', 'editor', 1)`
     )
     .run();
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ExternalLink,
   Youtube,
@@ -137,10 +137,13 @@ export const ToolsOnlinePage: React.FC = () => {
 
   // Autenticación de usuarios (/api/auth/*)
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const isAdmin = authUser?.role === 'admin';
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [loginReason, setLoginReason] = useState<string | null>(null);
   const [pendingActionAfterLogin, setPendingActionAfterLogin] = useState<'edit-mode' | 'add-link' | null>(null);
   const [isUsersModalOpen, setIsUsersModalOpen] = useState(false);
+  const [highlightedLinkId, setHighlightedLinkId] = useState<string | null>(null);
+  const userLinksSectionRef = useRef<HTMLElement | null>(null);
 
   // Verificar sesión activa al cargar
   useEffect(() => {
@@ -223,6 +226,8 @@ export const ToolsOnlinePage: React.FC = () => {
   };
 
   const blogSoftwareItems = getFilteredSectionLinks('blog-software');
+  const userLinksAllCount = getSectionLinks('user-links').length;
+  const userLinksItems = getFilteredSectionLinks('user-links');
   const favoriteWebsiteItems = getFilteredSectionLinks('favorite-websites');
   const onlineUtilityItems = getFilteredSectionLinks('online-utilities');
   const softwareDownloadItems = getFilteredSectionLinks('software-downloads');
@@ -255,6 +260,7 @@ export const ToolsOnlinePage: React.FC = () => {
 
   const totalMatches =
     blogSoftwareItems.length +
+    userLinksItems.length +
     favoriteWebsiteItems.length +
     onlineUtilityItems.length +
     softwareDownloadItems.length +
@@ -273,10 +279,17 @@ export const ToolsOnlinePage: React.FC = () => {
     setAuthUser(user);
     showNotification(`Sesión iniciada como [${user.username}]`);
     if (pendingActionAfterLogin === 'edit-mode') {
-      setIsEditMode(true);
+      if (user.role === 'admin') {
+        setIsEditMode(true);
+      } else {
+        setIsEditMode(false);
+        setEditingLink(null);
+        setModalDefaultSection('user-links');
+        setIsModalOpen(true);
+      }
     } else if (pendingActionAfterLogin === 'add-link') {
       setEditingLink(null);
-      setModalDefaultSection('blog-software');
+      setModalDefaultSection(user.role === 'admin' ? 'blog-software' : 'user-links');
       setIsModalOpen(true);
     }
     setPendingActionAfterLogin(null);
@@ -292,8 +305,12 @@ export const ToolsOnlinePage: React.FC = () => {
   };
 
   const handleToggleEditMode = () => {
-    if (!isEditMode && !authUser) {
+    if (!authUser) {
       openLoginModal('Inicia sesión con tu usuario y contraseña para activar el Modo Edición.', 'edit-mode');
+      return;
+    }
+    if (!isAdmin) {
+      showNotification('Solo el administrador puede editar o eliminar enlaces.');
       return;
     }
     setIsEditMode((prev) => !prev);
@@ -302,18 +319,22 @@ export const ToolsOnlinePage: React.FC = () => {
   // Abrir modal para crear
   const handleOpenAddModal = (sectionKey?: LinkSectionKey) => {
     if (!authUser) {
-      openLoginModal('Inicia sesión para añadir o modificar enlaces en la base de datos.', 'add-link');
+      openLoginModal('Inicia sesión para añadir enlaces en la base de datos.', 'add-link');
       return;
     }
     setEditingLink(null);
-    setModalDefaultSection(sectionKey || 'blog-software');
+    setModalDefaultSection(isAdmin ? sectionKey || 'blog-software' : 'user-links');
     setIsModalOpen(true);
   };
 
   // Abrir modal para editar
   const handleOpenEditModal = (link: ManagedLink) => {
     if (!authUser) {
-      openLoginModal('Inicia sesión para editar enlaces.', 'edit-mode');
+      openLoginModal('Inicia sesión como administrador para editar enlaces.', 'edit-mode');
+      return;
+    }
+    if (!isAdmin) {
+      showNotification('Solo el administrador puede editar enlaces.');
       return;
     }
     setEditingLink(link);
@@ -324,6 +345,10 @@ export const ToolsOnlinePage: React.FC = () => {
   // Guardar (crear o actualizar)
   const handleSaveLink = async (linkData: Omit<ManagedLink, 'id' | 'order_index'> & { id?: string }) => {
     if (linkData.id) {
+      if (!isAdmin) {
+        showNotification('Solo el administrador puede editar enlaces.');
+        return;
+      }
       // Actualizar enlace existente
       const existing = links.find((l) => l.id === linkData.id);
       const updated = { ...(existing || {}), ...linkData } as ManagedLink;
@@ -333,24 +358,48 @@ export const ToolsOnlinePage: React.FC = () => {
       await linksService.updateLink(updated);
       showNotification('Enlace actualizado correctamente');
     } else {
-      // Crear nuevo enlace
-      const sectionItems = getSectionLinks(linkData.section);
+      // Crear nuevo enlace (los usuarios no admin siempre guardan en 'user-links')
+      const targetSection: LinkSectionKey = isAdmin ? linkData.section : 'user-links';
+      const sectionItems = getSectionLinks(targetSection);
       const nextOrder = sectionItems.length > 0 ? Math.max(...sectionItems.map((i) => i.order_index)) + 1 : 0;
       const newLink: ManagedLink = {
         ...linkData,
+        section: targetSection,
         id: `link-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
         order_index: nextOrder,
       };
       setLinks((prev) => [...prev, newLink]);
       await linksService.createLink(newLink);
-      showNotification('Nuevo enlace añadido con éxito');
+      showNotification(
+        targetSection === 'user-links'
+          ? 'Enlace agregado en "Enlaces Usuario"'
+          : 'Nuevo enlace añadido con éxito'
+      );
+
+      // Si se agregó a "Enlaces Usuario", desplazar suavemente con scroll hacia esa sección para verlo de inmediato
+      if (targetSection === 'user-links') {
+        if (searchQuery.trim()) {
+          setSearchQuery('');
+        }
+        setHighlightedLinkId(newLink.id);
+        setTimeout(() => {
+          userLinksSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+        setTimeout(() => {
+          setHighlightedLinkId((curr) => (curr === newLink.id ? null : curr));
+        }, 3200);
+      }
     }
   };
 
   // Eliminar enlace
   const handleDeleteLink = async (id: string, title: string) => {
     if (!authUser) {
-      openLoginModal('Inicia sesión para eliminar enlaces.', 'edit-mode');
+      openLoginModal('Inicia sesión como administrador para eliminar enlaces.', 'edit-mode');
+      return;
+    }
+    if (!isAdmin) {
+      showNotification('Solo el administrador puede eliminar enlaces.');
       return;
     }
     if (window.confirm(`¿Estás seguro de que deseas eliminar el enlace "${title}"?`)) {
@@ -490,6 +539,7 @@ export const ToolsOnlinePage: React.FC = () => {
         onSave={handleSaveLink}
         initialLink={editingLink}
         defaultSection={modalDefaultSection}
+        lockedSection={authUser && !isAdmin ? 'user-links' : undefined}
       />
 
       {/* Modal de Login y Recuperación de Contraseña */}
@@ -604,29 +654,41 @@ export const ToolsOnlinePage: React.FC = () => {
 
             {/* Panel de Control de Administración y Arrastrar */}
             <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col gap-3 min-w-[280px]">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-mono font-bold text-slate-200">
-                    Modo Edición:
+              {(!authUser || isAdmin) ? (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-4 h-4 text-emerald-400" />
+                    <span className="text-xs font-mono font-bold text-slate-200">
+                      Modo Edición:
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleToggleEditMode}
+                    className={`relative inline-flex h-6 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                      isEditMode ? 'bg-emerald-500 shadow-md shadow-emerald-500/40' : 'bg-slate-700'
+                    }`}
+                    role="switch"
+                    aria-checked={isEditMode}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-slate-950 shadow ring-0 transition duration-200 ease-in-out ${
+                        isEditMode ? 'translate-x-6 bg-white' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-emerald-300">
+                  <span className="flex items-center gap-2">
+                    <Plus className="w-4 h-4 text-emerald-400" />
+                    <strong>Modo Colaborador</strong>
+                  </span>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30">
+                    Solo agregar
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleToggleEditMode}
-                  className={`relative inline-flex h-6 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    isEditMode ? 'bg-emerald-500 shadow-md shadow-emerald-500/40' : 'bg-slate-700'
-                  }`}
-                  role="switch"
-                  aria-checked={isEditMode}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-slate-950 shadow ring-0 transition duration-200 ease-in-out ${
-                      isEditMode ? 'translate-x-6 bg-white' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
                 <button
@@ -635,18 +697,20 @@ export const ToolsOnlinePage: React.FC = () => {
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 font-mono text-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Nuevo enlace</span>
+                  <span>{authUser && !isAdmin ? 'Agregar enlace' : 'Nuevo enlace'}</span>
                 </button>
               </div>
 
               <div className="text-[11px] font-mono text-slate-500 flex flex-col gap-1">
                 <div className="flex items-center justify-between">
                   <span>{links.length} enlaces activos</span>
-                  {isEditMode ? (
+                  {isEditMode && isAdmin ? (
                     <span className="text-emerald-400 flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                       Arrastra o edita
                     </span>
+                  ) : authUser && !isAdmin ? (
+                    <span className="text-emerald-400">Solo agregar</span>
                   ) : (
                     <span>Solo lectura</span>
                   )}
@@ -867,6 +931,164 @@ export const ToolsOnlinePage: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-xs font-mono text-cyan-400 group-hover:translate-x-1 transition-transform"
+                    >
+                      <span className="hidden sm:inline">Abrir enlace</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+        )}
+
+        {/* 1.5 SECCIÓN CONDICIONAL: Enlaces Usuario (solo visible cuando existe al menos 1 enlace) */}
+        {userLinksAllCount > 0 && (!isSearching || userLinksItems.length > 0) && (
+        <section
+          ref={userLinksSectionRef}
+          id="enlaces-usuario-section"
+          className="mb-14 scroll-mt-24"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+                <Bookmark className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                  Enlaces Usuario
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-400">
+                  Enlaces añadidos por usuarios autorizados.
+                </p>
+              </div>
+            </div>
+
+            {authUser && (
+              <button
+                type="button"
+                onClick={() => handleOpenAddModal('user-links')}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg border border-emerald-500/30 transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Agregar a esta sección
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            {userLinksItems.map((item, idx, arr) => {
+              const isBeingDragged = draggedLinkId === item.id;
+              const isDropTarget = dragOverLinkId === item.id;
+              const isNewlyHighlighted = highlightedLinkId === item.id;
+
+              return (
+                <div
+                  key={item.id}
+                  draggable={isAdmin && isEditMode}
+                  onDragStart={(e) => isAdmin && handleDragStart(e, item.id)}
+                  onDragOver={(e) => isAdmin && handleDragOver(e, item.id)}
+                  onDrop={(e) => isAdmin && handleDrop(e, item.id)}
+                  onDragEnd={handleDragEnd}
+                  className={`group p-3.5 sm:p-4 rounded-xl bg-slate-900/90 border transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    isNewlyHighlighted
+                      ? 'border-emerald-400 ring-2 ring-emerald-400/50 bg-emerald-950/30 shadow-lg shadow-emerald-500/20'
+                      : isDropTarget
+                      ? 'border-emerald-400 ring-2 ring-emerald-500/30 bg-slate-800'
+                      : isBeingDragged
+                      ? 'border-dashed border-emerald-400 opacity-40 bg-slate-950'
+                      : 'border-slate-800/90 hover:border-emerald-500/60 hover:bg-slate-900'
+                  }`}
+                >
+                  <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                    {isAdmin && isEditMode && (
+                      <div
+                        className="cursor-grab active:cursor-grabbing p-1.5 rounded text-slate-500 hover:text-emerald-400 hover:bg-slate-800/60 transition-colors"
+                        title="Arrastra para reordenar"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </div>
+                    )}
+
+                    <div className="w-9 h-9 rounded-lg bg-slate-800/80 border border-slate-700/80 flex items-center justify-center group-hover:scale-105 transition-all shrink-0 mt-0.5 sm:mt-0 p-1.5 overflow-hidden">
+                      {getProviderBrandIcon(item.provider, item.title, item.tag) || (
+                        <Globe className="w-4 h-4 text-emerald-400" />
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono font-bold text-sm sm:text-base text-slate-100 hover:text-emerald-300 transition-colors"
+                        >
+                          {item.title}
+                        </a>
+                        {item.provider && (
+                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${item.badgeColor || 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'}`}>
+                            {item.provider}
+                          </span>
+                        )}
+                        <span className="hidden md:inline text-[10px] font-mono text-slate-500 bg-slate-800/60 px-2 py-0.5 rounded border border-slate-700/50">
+                          {item.tag}
+                        </span>
+                      </div>
+                      {item.description && (
+                        <p className="text-xs text-slate-400 mt-1 sm:mt-0.5 truncate max-w-2xl">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    {isAdmin && isEditMode ? (
+                      <div className="flex items-center gap-1 bg-slate-950/70 p-1 rounded-lg border border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveStep(item.id, 'up')}
+                          disabled={idx === 0}
+                          className="p-1 text-slate-400 hover:text-emerald-400 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          title="Subir posición"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveStep(item.id, 'down')}
+                          disabled={idx === arr.length - 1}
+                          className="p-1 text-slate-400 hover:text-emerald-400 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+                          title="Bajar posición"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditModal(item)}
+                          className="p-1 text-slate-400 hover:text-amber-400 transition-colors cursor-pointer"
+                          title="Editar enlace"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteLink(item.id, item.title)}
+                          className="p-1 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+                          title="Eliminar enlace"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : null}
+
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-xs font-mono text-emerald-400 group-hover:translate-x-1 transition-transform"
                     >
                       <span className="hidden sm:inline">Abrir enlace</span>
                       <ExternalLink className="w-3.5 h-3.5" />

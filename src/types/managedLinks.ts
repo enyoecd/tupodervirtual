@@ -1,5 +1,6 @@
 export type LinkSectionKey =
   | 'blog-software'
+  | 'user-links'
   | 'favorite-websites'
   | 'online-utilities'
   | 'software-downloads'

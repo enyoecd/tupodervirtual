@@ -9,6 +9,13 @@ export const SECTIONS_META: SectionMeta[] = [
     accentColor: 'cyan',
   },
   {
+    key: 'user-links',
+    title: 'Enlaces Usuario',
+    description: 'Enlaces agregados por usuarios autorizados.',
+    layout: 'list',
+    accentColor: 'emerald',
+  },
+  {
     key: 'favorite-websites',
     title: 'Sitios Web Favoritos',
     description: 'Selección de páginas y recursos web recomendados del blog para utilidades, noticias, software y entretenimiento.',

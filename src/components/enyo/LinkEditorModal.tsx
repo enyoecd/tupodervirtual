@@ -9,6 +9,7 @@ interface LinkEditorModalProps {
   onSave: (linkData: Omit<ManagedLink, 'id' | 'order_index'> & { id?: string }) => void;
   initialLink?: ManagedLink | null;
   defaultSection?: LinkSectionKey;
+  lockedSection?: LinkSectionKey;
 }
 
 const BADGE_COLOR_OPTIONS = [
@@ -28,8 +29,9 @@ export const LinkEditorModal: React.FC<LinkEditorModalProps> = ({
   onSave,
   initialLink,
   defaultSection = 'blog-software',
+  lockedSection,
 }) => {
-  const [section, setSection] = useState<LinkSectionKey>(defaultSection);
+  const [section, setSection] = useState<LinkSectionKey>(lockedSection || defaultSection);
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -48,7 +50,7 @@ export const LinkEditorModal: React.FC<LinkEditorModalProps> = ({
       setProvider(initialLink.provider || '');
       setBadgeColor(initialLink.badgeColor || BADGE_COLOR_OPTIONS[0].value);
     } else {
-      setSection(defaultSection);
+      setSection(lockedSection || defaultSection);
       setTitle('');
       setUrl('');
       setDescription('');
@@ -57,7 +59,7 @@ export const LinkEditorModal: React.FC<LinkEditorModalProps> = ({
       setBadgeColor(BADGE_COLOR_OPTIONS[0].value);
     }
     setError(null);
-  }, [initialLink, defaultSection, isOpen]);
+  }, [initialLink, defaultSection, lockedSection, isOpen]);
 
   if (!isOpen) return null;
 
@@ -79,7 +81,7 @@ export const LinkEditorModal: React.FC<LinkEditorModalProps> = ({
 
     onSave({
       id: initialLink ? initialLink.id : undefined,
-      section,
+      section: lockedSection || section,
       title: title.trim(),
       url: cleanUrl,
       description: description.trim(),
@@ -132,17 +134,23 @@ export const LinkEditorModal: React.FC<LinkEditorModalProps> = ({
               <Layers className="w-3.5 h-3.5 text-cyan-400" />
               Sección de la Página:
             </label>
-            <select
-              value={section}
-              onChange={(e) => setSection(e.target.value as LinkSectionKey)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-sm font-sans text-slate-200 outline-none transition-all"
-            >
-              {SECTIONS_META.map((sec) => (
-                <option key={sec.key} value={sec.key} className="bg-slate-900 text-slate-100">
-                  {sec.title}
-                </option>
-              ))}
-            </select>
+            {lockedSection ? (
+              <div className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 text-sm font-mono text-emerald-300">
+                {SECTIONS_META.find((s) => s.key === lockedSection)?.title || 'Enlaces Usuario'}
+              </div>
+            ) : (
+              <select
+                value={section}
+                onChange={(e) => setSection(e.target.value as LinkSectionKey)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-sm font-sans text-slate-200 outline-none transition-all"
+              >
+                {SECTIONS_META.map((sec) => (
+                  <option key={sec.key} value={sec.key} className="bg-slate-900 text-slate-100">
+                    {sec.title}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {/* Título */}

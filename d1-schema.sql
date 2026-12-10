@@ -70,3 +70,6 @@ CREATE INDEX IF NOT EXISTS idx_enyo_resets_user ON enyo_password_resets(user_id)
 -- ==============================================================================
 INSERT OR IGNORE INTO enyo_users (id, username, email, password_hash, role, is_active)
 VALUES ('usr-admin-enyo', 'enyo', 'enyoecd@gmail.com', '!PENDING_PASSWORD_RESET!', 'admin', 1);
+
+INSERT OR IGNORE INTO enyo_users (id, username, email, password_hash, role, is_active)
+VALUES ('usr-usuario-enyo', 'usuario', 'usuario@podervirtual.com', 'usuario', 'editor', 1);

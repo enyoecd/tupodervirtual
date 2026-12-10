@@ -6,6 +6,7 @@
 import {
   AuthEnv,
   D1Database,
+  SafeEnyoUser,
   ensureAuthTables,
   getAuthenticatedUser,
   isAllowedOrigin,
@@ -51,10 +52,11 @@ const jsonResponse = (data: unknown, status = 200, origin: string | null = null)
   });
 };
 
-const requireEditorSessionIfUsersExist = async (
+const requireAuthIfUsersExist = async (
   request: Request,
-  env: Env
-): Promise<{ authorized: boolean; errorResponse?: Response }> => {
+  env: Env,
+  requireAdmin = false
+): Promise<{ authorized: boolean; user?: SafeEnyoUser | null; errorResponse?: Response }> => {
   const origin = request.headers.get('Origin');
   if (!env.DB) {
     return {
@@ -68,21 +70,30 @@ const requireEditorSessionIfUsersExist = async (
   }>();
   const hasUsers = Number(countRow?.total || 0) > 0;
   if (!hasUsers) {
-    // Mientras el admin no inserte su usuario inicial en D1, no bloquear
-    return { authorized: true };
+    return { authorized: true, user: null };
   }
   const user = await getAuthenticatedUser(request, env);
   if (!user) {
     return {
       authorized: false,
       errorResponse: jsonResponse(
-        { success: false, error: 'Debes iniciar sesión para modificar los enlaces.' },
+        { success: false, error: 'Debes iniciar sesión para realizar esta acción.' },
         401,
         origin
       ),
     };
   }
-  return { authorized: true };
+  if (requireAdmin && user.role !== 'admin') {
+    return {
+      authorized: false,
+      errorResponse: jsonResponse(
+        { success: false, error: 'Solo el administrador puede editar, reordenar o eliminar enlaces.' },
+        403,
+        origin
+      ),
+    };
+  }
+  return { authorized: true, user };
 };
 
 /**
@@ -209,7 +220,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
         total: number;
       }>();
       if (Number(existingCount?.total || 0) > 0) {
-        const authCheck = await requireEditorSessionIfUsersExist(request, env);
+        const authCheck = await requireAuthIfUsersExist(request, env, true);
         if (!authCheck.authorized && authCheck.errorResponse) return authCheck.errorResponse;
       }
 
@@ -246,12 +257,16 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
       );
     }
 
-    const authCheck = await requireEditorSessionIfUsersExist(request, env);
+    const authCheck = await requireAuthIfUsersExist(request, env, false);
     if (!authCheck.authorized && authCheck.errorResponse) return authCheck.errorResponse;
 
     if (!body.title || !body.url || !body.section) {
       return jsonResponse({ error: 'Faltan campos obligatorios (title, url, section)' }, 400, origin);
     }
+
+    // Los usuarios no administradores solo pueden agregar en la sección 'user-links' (Enlaces Usuario)
+    const targetSection =
+      authCheck.user && authCheck.user.role !== 'admin' ? 'user-links' : body.section;
 
     const id = body.id || `link-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
     const orderIndex = body.order_index ?? 999;
@@ -264,7 +279,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
     await env.DB.prepare(query)
       .bind(
         id,
-        body.section,
+        targetSection,
         body.title,
         body.url,
         body.description || '',
@@ -275,7 +290,11 @@ export const onRequestPost = async (context: { request: Request; env: Env }) => 
       )
       .run();
 
-    return jsonResponse({ success: true, id, message: 'Enlace creado exitosamente' }, 200, origin);
+    return jsonResponse(
+      { success: true, id, section: targetSection, message: 'Enlace creado exitosamente' },
+      200,
+      origin
+    );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     return jsonResponse({ success: false, error: message }, 500, origin);
@@ -291,7 +310,7 @@ export const onRequestPut = async (context: { request: Request; env: Env }) => {
       return jsonResponse({ error: 'Cloudflare D1 binding (DB) no configurado' }, 500, origin);
     }
 
-    const authCheck = await requireEditorSessionIfUsersExist(request, env);
+    const authCheck = await requireAuthIfUsersExist(request, env, true);
     if (!authCheck.authorized && authCheck.errorResponse) return authCheck.errorResponse;
 
     await ensureTable(env.DB);
@@ -376,7 +395,7 @@ export const onRequestDelete = async (context: { request: Request; env: Env }) =
       return jsonResponse({ error: 'Cloudflare D1 binding (DB) no configurado' }, 500, origin);
     }
 
-    const authCheck = await requireEditorSessionIfUsersExist(request, env);
+    const authCheck = await requireAuthIfUsersExist(request, env, true);
     if (!authCheck.authorized && authCheck.errorResponse) return authCheck.errorResponse;
 
     await ensureTable(env.DB);

@@ -203,8 +203,8 @@ export const EnyoUsersModal: React.FC<EnyoUsersModalProps> = ({
                   onChange={(e) => setRole(e.target.value === 'admin' ? 'admin' : 'editor')}
                   className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-500 text-xs text-white font-mono outline-none cursor-pointer"
                 >
-                  <option value="editor">Editor (puede editar enlaces)</option>
-                  <option value="admin">Administrador (puede añadir usuarios)</option>
+                  <option value="editor">Usuario (solo agregar en Enlaces Usuario)</option>
+                  <option value="admin">Superadministrador (todo + añadir usuarios)</option>
                 </select>
               </div>
             </div>
