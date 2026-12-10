@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { authService, AuthUser } from '../../services/authService';
+import { EnyoConfirmModal } from './EnyoConfirmModal';
 
 interface EnyoUsersModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ export const EnyoUsersModal: React.FC<EnyoUsersModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [userPendingDelete, setUserPendingDelete] = useState<AuthUser | null>(null);
 
   const loadUsers = useCallback(async () => {
     setLoadingList(true);
@@ -87,8 +89,14 @@ export const EnyoUsersModal: React.FC<EnyoUsersModalProps> = ({
     }
   };
 
-  const handleDelete = async (u: AuthUser) => {
-    if (!window.confirm(`¿Eliminar el acceso del usuario "${u.username}"?`)) return;
+  const handleDelete = (u: AuthUser) => {
+    setUserPendingDelete(u);
+  };
+
+  const handleConfirmDeleteUser = async () => {
+    if (!userPendingDelete) return;
+    const u = userPendingDelete;
+    setUserPendingDelete(null);
     setErrorMsg(null);
     setSuccessMsg(null);
     const res = await authService.deleteUser(u.id);
@@ -275,6 +283,17 @@ export const EnyoUsersModal: React.FC<EnyoUsersModalProps> = ({
           </div>
         </div>
       </div>
+
+      <EnyoConfirmModal
+        isOpen={Boolean(userPendingDelete)}
+        title="Eliminar usuario"
+        itemName={userPendingDelete?.username || ''}
+        description="Se revocará el acceso y se eliminará este usuario de la base de datos."
+        confirmLabel="Sí, eliminar"
+        cancelLabel="No"
+        onConfirm={handleConfirmDeleteUser}
+        onCancel={() => setUserPendingDelete(null)}
+      />
     </div>
   );
 };

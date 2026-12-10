@@ -15,6 +15,7 @@ export const linksService = {
       const response = await fetch(API_URL, {
         headers: { Accept: 'application/json' },
         credentials: 'include',
+        cache: 'no-store',
       });
 
       if (response.ok) {

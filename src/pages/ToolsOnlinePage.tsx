@@ -36,6 +36,7 @@ import { INITIAL_MANAGED_LINKS } from '../data/defaultLinks';
 import { LinkEditorModal } from '../components/enyo/LinkEditorModal';
 import { EnyoLoginModal } from '../components/enyo/EnyoLoginModal';
 import { EnyoUsersModal } from '../components/enyo/EnyoUsersModal';
+import { EnyoConfirmModal } from '../components/enyo/EnyoConfirmModal';
 import { linksService } from '../services/linksService';
 import { authService, AuthUser } from '../services/authService';
 import {
@@ -46,62 +47,6 @@ import {
 } from '../components/BrandIcons';
 
 const STORAGE_KEY = 'tpv_managed_links_v1';
-
-const RUSTDESK_LINK: ManagedLink = {
-  id: 'sdown-rustdesk',
-  section: 'software-downloads',
-  title: 'RustDesk',
-  url: 'https://rustdesk.com/download',
-  description:
-    'Escritorio remoto de código abierto, rápido y cifrado de extremo a extremo. Alternativa libre a AnyDesk y TeamViewer.',
-  tag: 'Soporte Remoto',
-  badgeColor: 'border-indigo-500/30 text-indigo-400 bg-indigo-500/10',
-  order_index: 1,
-};
-
-/**
- * Inserta RustDesk automáticamente entre AnyDesk y TeamViewer si aún no existe en la lista guardada/D1.
- */
-const ensureRustDeskBetweenAnyDeskAndTeamViewer = (
-  list: ManagedLink[]
-): { list: ManagedLink[]; inserted: boolean; reorderedPayload: { id: string; order_index: number }[] } => {
-  const alreadyHasRustDesk = list.some(
-    (item) =>
-      item.id === 'sdown-rustdesk' ||
-      item.title.toLowerCase().includes('rustdesk') ||
-      item.url.toLowerCase().includes('rustdesk')
-  );
-  if (alreadyHasRustDesk) {
-    return { list, inserted: false, reorderedPayload: [] };
-  }
-
-  const downloads = list
-    .filter((l) => l.section === 'software-downloads')
-    .sort((a, b) => a.order_index - b.order_index);
-  const others = list.filter((l) => l.section !== 'software-downloads');
-
-  const anyDeskIdx = downloads.findIndex((l) => l.title.toLowerCase().includes('anydesk'));
-  const insertAt = anyDeskIdx >= 0 ? anyDeskIdx + 1 : 0;
-
-  const updatedDownloads = [...downloads];
-  updatedDownloads.splice(insertAt, 0, { ...RUSTDESK_LINK });
-
-  const normalizedDownloads = updatedDownloads.map((item, idx) => ({
-    ...item,
-    order_index: idx,
-  }));
-
-  const reorderedPayload = normalizedDownloads.map((item) => ({
-    id: item.id,
-    order_index: item.order_index,
-  }));
-
-  return {
-    list: [...others, ...normalizedDownloads],
-    inserted: true,
-    reorderedPayload,
-  };
-};
 
 const normalizeSearchText = (text: string): string =>
   text
@@ -120,7 +65,7 @@ export const ToolsOnlinePage: React.FC = () => {
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return ensureRustDeskBetweenAnyDeskAndTeamViewer(parsed).list;
+            return parsed;
           }
         }
       } catch (err) {
@@ -142,6 +87,7 @@ export const ToolsOnlinePage: React.FC = () => {
   const [loginReason, setLoginReason] = useState<string | null>(null);
   const [pendingActionAfterLogin, setPendingActionAfterLogin] = useState<'edit-mode' | 'add-link' | null>(null);
   const [isUsersModalOpen, setIsUsersModalOpen] = useState(false);
+  const [linkPendingDelete, setLinkPendingDelete] = useState<{ id: string; title: string } | null>(null);
   const [highlightedLinkId, setHighlightedLinkId] = useState<string | null>(null);
   const userLinksSectionRef = useRef<HTMLElement | null>(null);
 
@@ -189,19 +135,9 @@ export const ToolsOnlinePage: React.FC = () => {
 
   // Cargar enlaces al iniciar desde Cloudflare D1 (/api/links) o local
   useEffect(() => {
-    linksService.fetchLinks().then(async ({ links: fetched, isFromD1 }) => {
-      const { list, inserted, reorderedPayload } = ensureRustDeskBetweenAnyDeskAndTeamViewer(fetched);
-      setLinks(list);
+    linksService.fetchLinks().then(({ links: fetched, isFromD1 }) => {
+      setLinks(fetched);
       setIsD1Connected(isFromD1);
-      if (inserted && isFromD1) {
-        const rustDeskItem = list.find((l) => l.id === 'sdown-rustdesk');
-        if (rustDeskItem) {
-          await linksService.createLink(rustDeskItem);
-          if (reorderedPayload.length > 0) {
-            await linksService.reorderLinks(reorderedPayload);
-          }
-        }
-      }
     });
   }, []);
 
@@ -419,8 +355,8 @@ export const ToolsOnlinePage: React.FC = () => {
     }
   };
 
-  // Eliminar enlace
-  const handleDeleteLink = async (id: string, title: string) => {
+  // Solicitar confirmación visual para eliminar enlace
+  const handleDeleteLink = (id: string, title: string) => {
     if (!authUser) {
       openLoginModal('Inicia sesión como administrador para eliminar enlaces.', 'edit-mode');
       return;
@@ -429,11 +365,27 @@ export const ToolsOnlinePage: React.FC = () => {
       showNotification('Solo el administrador puede eliminar enlaces.');
       return;
     }
-    if (window.confirm(`¿Estás seguro de que deseas eliminar el enlace "${title}"?`)) {
-      setLinks((prev) => prev.filter((item) => item.id !== id));
-      await linksService.deleteLink(id);
-      showNotification(`Enlace "${title}" eliminado`);
+    setLinkPendingDelete({ id, title });
+  };
+
+  // Confirmar eliminación de enlace desde el modal centrado
+  const handleConfirmDeleteLink = async () => {
+    if (!linkPendingDelete) return;
+    const { id, title } = linkPendingDelete;
+    setLinkPendingDelete(null);
+
+    if (isD1Connected) {
+      const deletedInD1 = await linksService.deleteLink(id);
+      if (!deletedInD1) {
+        showNotification('No se pudo eliminar en la BD. Verifica tu sesión de administrador.');
+        const { links: fresh } = await linksService.fetchLinks();
+        setLinks(fresh);
+        return;
+      }
     }
+
+    setLinks((prev) => prev.filter((item) => item.id !== id));
+    showNotification(`Enlace "${title}" eliminado`);
   };
 
   // Reordenar arrastrando y soltando dentro de la misma sección
@@ -589,6 +541,18 @@ export const ToolsOnlinePage: React.FC = () => {
           currentUser={authUser}
         />
       )}
+
+      {/* Modal centrado de confirmación de eliminación de enlace */}
+      <EnyoConfirmModal
+        isOpen={Boolean(linkPendingDelete)}
+        title="Eliminar enlace"
+        itemName={linkPendingDelete?.title || ''}
+        description="Se eliminará este enlace de tu panel y de la base de datos."
+        confirmLabel="Sí, eliminar"
+        cancelLabel="No"
+        onConfirm={handleConfirmDeleteLink}
+        onCancel={() => setLinkPendingDelete(null)}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb & Secret Access Banner */}
