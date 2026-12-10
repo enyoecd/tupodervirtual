@@ -19,20 +19,25 @@ import {
   Pencil,
   Trash2,
   Plus,
-  RotateCcw,
   SlidersHorizontal,
   ArrowUp,
   ArrowDown,
   Check,
   Search,
   X,
+  LogIn,
+  LogOut,
+  UserPlus,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { MatrixPasswordGate } from '../components/matrix/MatrixPasswordGate';
 import { ManagedLink, LinkSectionKey } from '../types/managedLinks';
-import { INITIAL_MANAGED_LINKS, SECTIONS_META } from '../data/defaultLinks';
+import { INITIAL_MANAGED_LINKS } from '../data/defaultLinks';
 import { LinkEditorModal } from '../components/enyo/LinkEditorModal';
+import { EnyoLoginModal } from '../components/enyo/EnyoLoginModal';
+import { EnyoUsersModal } from '../components/enyo/EnyoUsersModal';
 import { linksService } from '../services/linksService';
+import { authService, AuthUser } from '../services/authService';
 import {
   getProviderBrandIcon,
   BloggerIcon,
@@ -129,6 +134,24 @@ export const ToolsOnlinePage: React.FC = () => {
 
   // Buscador global en tiempo real
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Autenticación de usuarios (/api/auth/*)
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [loginReason, setLoginReason] = useState<string | null>(null);
+  const [pendingActionAfterLogin, setPendingActionAfterLogin] = useState<'edit-mode' | 'add-link' | null>(null);
+  const [isUsersModalOpen, setIsUsersModalOpen] = useState(false);
+
+  // Verificar sesión activa al cargar
+  useEffect(() => {
+    authService.getSession().then((res) => {
+      if (res.authenticated && res.user) {
+        setAuthUser(res.user);
+      } else {
+        setAuthUser(null);
+      }
+    });
+  }, []);
 
   // Cargar enlaces al iniciar desde Cloudflare D1 (/api/links) o local
   useEffect(() => {
@@ -239,8 +262,49 @@ export const ToolsOnlinePage: React.FC = () => {
     musicItems.length +
     contactCardsCount;
 
+  // Abrir modal de login con motivo opcional
+  const openLoginModal = (reason: string | null = null, pendingAction: 'edit-mode' | 'add-link' | null = null) => {
+    setLoginReason(reason);
+    setPendingActionAfterLogin(pendingAction);
+    setIsLoginModalOpen(true);
+  };
+
+  const handleLoginSuccess = (user: AuthUser) => {
+    setAuthUser(user);
+    showNotification(`Sesión iniciada como [${user.username}]`);
+    if (pendingActionAfterLogin === 'edit-mode') {
+      setIsEditMode(true);
+    } else if (pendingActionAfterLogin === 'add-link') {
+      setEditingLink(null);
+      setModalDefaultSection('blog-software');
+      setIsModalOpen(true);
+    }
+    setPendingActionAfterLogin(null);
+    setLoginReason(null);
+  };
+
+  const handleLogout = async () => {
+    await authService.logout();
+    setAuthUser(null);
+    setIsEditMode(false);
+    setIsUsersModalOpen(false);
+    showNotification('Sesión cerrada');
+  };
+
+  const handleToggleEditMode = () => {
+    if (!isEditMode && !authUser) {
+      openLoginModal('Inicia sesión con tu usuario y contraseña para activar el Modo Edición.', 'edit-mode');
+      return;
+    }
+    setIsEditMode((prev) => !prev);
+  };
+
   // Abrir modal para crear
   const handleOpenAddModal = (sectionKey?: LinkSectionKey) => {
+    if (!authUser) {
+      openLoginModal('Inicia sesión para añadir o modificar enlaces en la base de datos.', 'add-link');
+      return;
+    }
     setEditingLink(null);
     setModalDefaultSection(sectionKey || 'blog-software');
     setIsModalOpen(true);
@@ -248,6 +312,10 @@ export const ToolsOnlinePage: React.FC = () => {
 
   // Abrir modal para editar
   const handleOpenEditModal = (link: ManagedLink) => {
+    if (!authUser) {
+      openLoginModal('Inicia sesión para editar enlaces.', 'edit-mode');
+      return;
+    }
     setEditingLink(link);
     setModalDefaultSection(link.section);
     setIsModalOpen(true);
@@ -281,22 +349,14 @@ export const ToolsOnlinePage: React.FC = () => {
 
   // Eliminar enlace
   const handleDeleteLink = async (id: string, title: string) => {
+    if (!authUser) {
+      openLoginModal('Inicia sesión para eliminar enlaces.', 'edit-mode');
+      return;
+    }
     if (window.confirm(`¿Estás seguro de que deseas eliminar el enlace "${title}"?`)) {
       setLinks((prev) => prev.filter((item) => item.id !== id));
       await linksService.deleteLink(id);
       showNotification(`Enlace "${title}" eliminado`);
-    }
-  };
-
-  // Restablecer a los originales
-  const handleResetToDefault = () => {
-    if (
-      window.confirm(
-        '¿Deseas restablecer todos los enlaces al listado original del blog? Se perderán las modificaciones locales.'
-      )
-    ) {
-      setLinks(INITIAL_MANAGED_LINKS);
-      showNotification('Enlaces restablecidos a los valores originales');
     }
   };
 
@@ -432,9 +492,30 @@ export const ToolsOnlinePage: React.FC = () => {
         defaultSection={modalDefaultSection}
       />
 
+      {/* Modal de Login y Recuperación de Contraseña */}
+      <EnyoLoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => {
+          setIsLoginModalOpen(false);
+          setPendingActionAfterLogin(null);
+          setLoginReason(null);
+        }}
+        onSuccess={handleLoginSuccess}
+        reasonMessage={loginReason}
+      />
+
+      {/* Modal de Gestión de Usuarios (Solo Administrador) */}
+      {authUser && authUser.role === 'admin' && (
+        <EnyoUsersModal
+          isOpen={isUsersModalOpen}
+          onClose={() => setIsUsersModalOpen(false)}
+          currentUser={authUser}
+        />
+      )}
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb & Secret Access Banner */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
           <button
             onClick={() => navigateTo('home')}
             className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400 hover:text-emerald-300 transition-colors bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg border border-emerald-500/30 cursor-pointer"
@@ -443,21 +524,64 @@ export const ToolsOnlinePage: React.FC = () => {
             Volver a la Página Principal
           </button>
 
-          <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
-              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Acceso Privado [enyo]</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
+              {authUser ? (
+                <>
+                  <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-300 bg-slate-900 px-3 py-1.5 rounded-lg border border-emerald-500/30">
+                    <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Acceso Privado [{authUser.username}]</span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300 hover:text-white bg-slate-800/90 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition-colors cursor-pointer"
+                    title="Cerrar sesión de usuario"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Salir</span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openLoginModal(null, null)}
+                  className="inline-flex items-center gap-2 text-xs font-mono font-bold text-emerald-300 hover:text-slate-950 bg-emerald-500/15 hover:bg-emerald-400 px-3.5 py-1.5 rounded-lg border border-emerald-500/40 transition-colors cursor-pointer"
+                  title="Iniciar sesión para editar o administrar"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Login</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditMode(false);
+                  lockEnyo();
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/30 transition-colors cursor-pointer"
+                title="Bloquear acceso y volver a la pantalla Matrix"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Bloquear</span>
+              </button>
             </div>
 
-            <button
-              onClick={() => lockEnyo()}
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/30 transition-colors cursor-pointer"
-              title="Bloquear acceso y volver a la pantalla Matrix"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Bloquear</span>
-            </button>
+            {/* Botón exclusivo del Administrador debajo de Bloquear */}
+            {authUser && authUser.role === 'admin' && (
+              <button
+                type="button"
+                onClick={() => setIsUsersModalOpen(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300 hover:text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1.5 rounded-lg border border-cyan-500/30 transition-colors cursor-pointer"
+                title="Añadir o administrar usuarios autorizados"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Añadir usuarios</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -489,7 +613,7 @@ export const ToolsOnlinePage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setIsEditMode(!isEditMode)}
+                  onClick={handleToggleEditMode}
                   className={`relative inline-flex h-6 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     isEditMode ? 'bg-emerald-500 shadow-md shadow-emerald-500/40' : 'bg-slate-700'
                   }`}
@@ -508,20 +632,10 @@ export const ToolsOnlinePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenAddModal()}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 font-mono text-xs transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 font-mono text-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Nuevo enlace</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleResetToDefault}
-                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 font-mono text-xs transition-colors cursor-pointer"
-                  title="Restablecer todos los enlaces originales"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Reset</span>
                 </button>
               </div>
 

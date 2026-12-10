@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { MatrixBackground } from './components/matrix/MatrixBackground';
 import { MatrixClickSpill } from './components/matrix/MatrixClickSpill';
@@ -17,9 +17,17 @@ import { WebDesignPage } from './pages/WebDesignPage';
 import { TechnicalSupportPage } from './pages/TechnicalSupportPage';
 import { ToolsOnlinePage } from './pages/ToolsOnlinePage';
 import { MatrixPasswordGate } from './components/matrix/MatrixPasswordGate';
+import { EnyoResetPasswordView } from './components/enyo/EnyoResetPasswordView';
 
 const AppContent: React.FC = () => {
   const { currentPage, isEnyoAuthorized, isPreUnlocked, unlockEnyo } = useApp();
+  const [resetToken, setResetToken] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('reset_token');
+    }
+    return null;
+  });
 
   // Sincronización dinámica de metadatos SEO (title, description, canonical, OpenGraph y robots) por ruta
   useEffect(() => {
@@ -85,6 +93,27 @@ const AppContent: React.FC = () => {
     }
     canonicalEl.href = meta.canonical;
   }, [currentPage]);
+
+  // Si el usuario viene desde un enlace de recuperación de contraseña (?reset_token=...),
+  // mostrar directamente la pantalla para crear la nueva contraseña cifrada.
+  if (resetToken) {
+    return (
+      <EnyoResetPasswordView
+        token={resetToken}
+        onComplete={() => {
+          setResetToken(null);
+          if (typeof window !== 'undefined') {
+            try {
+              window.history.replaceState(null, '', '/enyo');
+            } catch {
+              // ignore
+            }
+          }
+          unlockEnyo();
+        }}
+      />
+    );
+  }
 
   // Cuando se accede a /enyo sin autenticar, se muestra SOLAMENTE la pantalla en negro estilo Neo Matrix.
   // Sin header, sin footer, sin controles flotantes ni contenedores externos.

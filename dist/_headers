@@ -15,3 +15,7 @@
 
 /desarrollo-web/enyo
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+
+/api/auth/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cache-Control: no-store

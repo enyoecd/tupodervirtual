@@ -14,6 +14,7 @@ export const linksService = {
     try {
       const response = await fetch(API_URL, {
         headers: { Accept: 'application/json' },
+        credentials: 'include',
       });
 
       if (response.ok) {
@@ -47,6 +48,7 @@ export const linksService = {
               await fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
                 body: JSON.stringify({ action: 'seed', links: linksToSeed }),
               });
             } catch {
@@ -86,6 +88,7 @@ export const linksService = {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(newLink),
       });
       if (res.ok) {
@@ -106,6 +109,7 @@ export const linksService = {
       const res = await fetch(API_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify(updatedLink),
       });
       if (res.ok) {
@@ -126,6 +130,7 @@ export const linksService = {
       const res = await fetch(API_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ reorder: items }),
       });
       if (res.ok) {
@@ -145,6 +150,7 @@ export const linksService = {
     try {
       const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
+        credentials: 'include',
       });
       if (res.ok) {
         deletedInD1 = true;
@@ -163,6 +169,7 @@ export const linksService = {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ action: 'seed', links }),
       });
       return res.ok;
