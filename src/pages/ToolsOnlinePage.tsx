@@ -145,6 +145,37 @@ export const ToolsOnlinePage: React.FC = () => {
   const [highlightedLinkId, setHighlightedLinkId] = useState<string | null>(null);
   const userLinksSectionRef = useRef<HTMLElement | null>(null);
 
+  // Desplazar suavemente la pantalla hacia el enlace recién agregado cuando ya está montado en el DOM
+  useEffect(() => {
+    if (!highlightedLinkId) return;
+    let cancelled = false;
+
+    const scrollToNewLink = () => {
+      if (cancelled) return;
+      const cardEl = document.getElementById(`link-card-${highlightedLinkId}`);
+      const targetEl = cardEl || userLinksSectionRef.current;
+      if (!targetEl) return;
+
+      const rect = targetEl.getBoundingClientRect();
+      const targetTop = Math.max(0, window.scrollY + rect.top - window.innerHeight / 2 + rect.height / 2);
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    };
+
+    const rafId = requestAnimationFrame(() => {
+      setTimeout(scrollToNewLink, 80);
+    });
+
+    const clearTimer = setTimeout(() => {
+      setHighlightedLinkId((curr) => (curr === highlightedLinkId ? null : curr));
+    }, 3500);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(clearTimer);
+    };
+  }, [highlightedLinkId, links.length]);
+
   // Verificar sesión activa al cargar
   useEffect(() => {
     authService.getSession().then((res) => {
@@ -370,26 +401,21 @@ export const ToolsOnlinePage: React.FC = () => {
         order_index: nextOrder,
       };
       setLinks((prev) => [...prev, newLink]);
+
+      // Si se agregó a "Enlaces Usuario", limpiar filtro y activar scroll suave + resaltado inmediato
+      if (targetSection === 'user-links') {
+        if (searchQuery.trim()) {
+          setSearchQuery('');
+        }
+        setHighlightedLinkId(newLink.id);
+      }
+
       await linksService.createLink(newLink);
       showNotification(
         targetSection === 'user-links'
           ? 'Enlace agregado en "Enlaces Usuario"'
           : 'Nuevo enlace añadido con éxito'
       );
-
-      // Si se agregó a "Enlaces Usuario", desplazar suavemente con scroll hacia esa sección para verlo de inmediato
-      if (targetSection === 'user-links') {
-        if (searchQuery.trim()) {
-          setSearchQuery('');
-        }
-        setHighlightedLinkId(newLink.id);
-        setTimeout(() => {
-          userLinksSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 120);
-        setTimeout(() => {
-          setHighlightedLinkId((curr) => (curr === newLink.id ? null : curr));
-        }, 3200);
-      }
     }
   };
 
@@ -987,6 +1013,7 @@ export const ToolsOnlinePage: React.FC = () => {
               return (
                 <div
                   key={item.id}
+                  id={`link-card-${item.id}`}
                   draggable={isAdmin && isEditMode}
                   onDragStart={(e) => isAdmin && handleDragStart(e, item.id)}
                   onDragOver={(e) => isAdmin && handleDragOver(e, item.id)}
