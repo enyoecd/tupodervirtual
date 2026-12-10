@@ -174,8 +174,9 @@ export const ToolsOnlinePage: React.FC = () => {
     });
   }, []);
 
-  // Modo edición / administración
+  // Modo edición / administración (exclusivo de superadministrador)
   const [isEditMode, setIsEditMode] = useState(false);
+  const canAdminEdit = isAdmin && isEditMode;
 
   // Modal para agregar / editar enlaces
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -697,7 +698,7 @@ export const ToolsOnlinePage: React.FC = () => {
                   className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 font-mono text-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{authUser && !isAdmin ? 'Agregar enlace' : 'Nuevo enlace'}</span>
+                  <span>Nuevo enlace</span>
                 </button>
               </div>
 
@@ -810,7 +811,7 @@ export const ToolsOnlinePage: React.FC = () => {
               </div>
             </div>
 
-            {isEditMode && (
+            {canAdminEdit && (
               <button
                 onClick={() => handleOpenAddModal('blog-software')}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1.5 rounded-lg border border-cyan-500/30 transition-colors cursor-pointer"
@@ -1119,7 +1120,7 @@ export const ToolsOnlinePage: React.FC = () => {
               </div>
             </div>
 
-            {isEditMode && (
+            {canAdminEdit && (
               <button
                 onClick={() => handleOpenAddModal('favorite-websites')}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg border border-amber-500/30 transition-colors cursor-pointer"
@@ -1262,7 +1263,7 @@ export const ToolsOnlinePage: React.FC = () => {
               </div>
             </div>
 
-            {isEditMode && (
+            {canAdminEdit && (
               <button
                 onClick={() => handleOpenAddModal('online-utilities')}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg border border-emerald-500/30 transition-colors cursor-pointer"
@@ -1405,7 +1406,7 @@ export const ToolsOnlinePage: React.FC = () => {
               </div>
             </div>
 
-            {isEditMode && (
+            {canAdminEdit && (
               <button
                 onClick={() => handleOpenAddModal('software-downloads')}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1.5 rounded-lg border border-cyan-500/30 transition-colors cursor-pointer"
@@ -1548,7 +1549,7 @@ export const ToolsOnlinePage: React.FC = () => {
               </div>
             </div>
 
-            {isEditMode && (
+            {canAdminEdit && (
               <button
                 onClick={() => handleOpenAddModal('youtube')}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 rounded-lg border border-rose-500/30 transition-colors cursor-pointer"
@@ -1683,7 +1684,7 @@ export const ToolsOnlinePage: React.FC = () => {
               </div>
             </div>
 
-            {isEditMode && (
+            {canAdminEdit && (
               <button
                 onClick={() => handleOpenAddModal('music')}
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 px-3 py-1.5 rounded-lg border border-purple-500/30 transition-colors cursor-pointer"
