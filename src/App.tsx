@@ -36,28 +36,28 @@ const AppContent: React.FC = () => {
       { title: string; description: string; canonical: string; robots: string }
     > = {
       home: {
-        title: 'Desarrollo Web y Soporte Técnico – Poder Virtual',
+        title: 'Poder Virtual – Desarrollo Web y Soporte Técnico',
         description:
           'Sitios web para empresas y PyMEs, menús digitales QR/NFC, optimización de PC y notebooks, asistencia remota en todo Chile y atención en terreno en Antofagasta.',
         canonical: 'https://podervirtual.com/',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
       'technical-support': {
-        title: 'Soporte Técnico Computacional y Remoto – Poder Virtual',
+        title: 'Poder Virtual – Soporte Técnico Computacional y Remoto',
         description:
           'Optimización de PC y notebooks, eliminación de virus, respaldo seguro, asistencia en línea en todo Chile y atención presencial para empresas en Antofagasta.',
         canonical: 'https://podervirtual.com/soporte-tecnico',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
       'web-design': {
-        title: 'Desarrollo Web Profesional y Menús QR – Poder Virtual',
+        title: 'Poder Virtual – Desarrollo Web Profesional y Menús QR',
         description:
           'Sitios corporativos y para PyMEs 100% responsivos, cartas interactivas QR y NFC para restaurantes, dominio, hosting SSD y seguridad SSL incluidos.',
         canonical: 'https://podervirtual.com/desarrollo-web',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
       'tools-online': {
-        title: 'Acceso Privado – Poder Virtual',
+        title: 'Poder Virtual – Acceso Privado',
         description: 'Área privada de herramientas.',
         canonical: 'https://podervirtual.com/',
         robots: 'noindex, nofollow, noarchive, nosnippet',
