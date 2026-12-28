@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tpv-pwa-v2';
+const CACHE_NAME = 'tpv-pwa-v3';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -36,6 +36,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/version.json' || url.pathname.startsWith('/api/')) return;
 
   // Network-first strategy to always serve fresh content while satisfying Android PWA installability criteria
   event.respondWith(

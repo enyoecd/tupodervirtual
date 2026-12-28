@@ -1,12 +1,26 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import {
+  initAppVersionAutoUpdate,
+  setRegisteredServiceWorker,
+} from './utils/appVersionUpdate';
+
+initAppVersionAutoUpdate();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Service worker registration failed silently
-    });
+    if (import.meta.env.PROD) {
+      navigator.serviceWorker
+        .register('/sw.js', {scope: '/', updateViaCache: 'none'})
+        .then((registration) => {
+          setRegisteredServiceWorker(registration);
+          registration.update().catch(() => {});
+        })
+        .catch(() => {
+          // Service worker registration failed silently
+        });
+    }
   });
 }
 

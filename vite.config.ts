@@ -148,10 +148,36 @@ function generateStaticSeoPagesPlugin(): Plugin {
   };
 }
 
+const appBuildId = String(Date.now());
+
 export default defineConfig(() => {
   return {
     base: '/',
-    plugins: [react(), tailwindcss(), generateStaticSeoPagesPlugin()],
+    define: {
+      __APP_BUILD_ID__: JSON.stringify(appBuildId),
+    },
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'version-manifest-plugin',
+        configureServer(server) {
+          server.middlewares.use('/version.json', (_req, res) => {
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.end(JSON.stringify({ buildId: appBuildId }));
+          });
+        },
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'version.json',
+            source: JSON.stringify({ buildId: appBuildId }),
+          });
+        },
+      },
+      generateStaticSeoPagesPlugin(),
+    ],
     resolve: {
       alias: {
         '@': path.resolve('.'),
