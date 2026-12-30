@@ -20,18 +20,21 @@ import {
   Globe,
   Clock,
   CheckCircle2,
+  ExternalLink,
+  FolderKanban,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { RecordlyReveal, RecordlyScrollDepthCard } from '../components/ui/RecordlyReveal';
 import { contactService } from '../services/contactService';
+import { featuredWebProjects } from '../data/webProjects';
 import {
   detectPhoneRule,
   sanitizeWhatsappPhone,
   validateWhatsappPhone,
 } from '../utils/phoneValidation';
-import portfolioShowcaseImg from '../assets/images/web_portfolio_showcase_1795404069428.jpg';
-import qrMenuRestaurantImg from '../assets/images/qr_menu_restaurant_1795404067873.jpg';
-import corporateWebOfficeImg from '../assets/images/corporate_web_office_1795404068075.jpg';
+import portfolioShowcaseImg from '../assets/images/web_portfolio_showcase_1795404069428.webp';
+import qrMenuRestaurantImg from '../assets/images/qr_menu_restaurant_1795404067873.webp';
+import corporateWebOfficeImg from '../assets/images/corporate_web_office_1795404068075.webp';
 
 export const WebDesignPage: React.FC = () => {
   const { language, navigateTo, triggerSpill } = useApp();
@@ -594,8 +597,156 @@ export const WebDesignPage: React.FC = () => {
         </div>
       </section>
 
+      {/* PORTFOLIO PREVIEW SECTION: FEATURED LIVE DEVELOPMENTS */}
+      <section
+        id="portafolio"
+        className="py-20 bg-white dark:bg-[#0B0F17] border-b border-slate-200 dark:border-[#1E293B]"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RecordlyReveal variant="blur-up" className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 text-xs font-mono font-bold uppercase tracking-wider border border-pink-200 dark:border-pink-800">
+              <Sparkles className="w-3.5 h-3.5 text-pink-500" />
+              {isEs ? 'PORTAFOLIO DE PROYECTOS REALIZADOS' : 'COMPLETED PROJECTS PORTFOLIO'}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              {isEs ? 'Desarrollos Web en Producción' : 'Live Web Projects Built'}
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              {isEs
+                ? 'Conoce algunos de los sitios y plataformas web que hemos diseñado y desarrollado a medida, operando actualmente en línea.'
+                : 'Take a look at some of the custom websites and web platforms we have designed and built, currently running live online.'}
+            </p>
+          </RecordlyReveal>
+
+          {/* Featured Projects Showcase (compact, friendly side-by-side grid) */}
+          <div
+            className={
+              featuredWebProjects.length === 1
+                ? 'max-w-3xl mx-auto'
+                : featuredWebProjects.length === 2
+                ? 'max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-8 items-stretch'
+                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch'
+            }
+          >
+            {featuredWebProjects.map((project, idx) => (
+              <RecordlyReveal key={project.id} variant="fade-up" delay={0.08 * idx} className="h-full min-w-0">
+                <article className="group min-w-0 rounded-2xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-[#1E293B] hover:border-pink-500/50 shadow-lg hover:shadow-xl hover:-translate-y-1 overflow-hidden transition-all duration-300 flex flex-col h-full">
+                  {/* Compact Browser Header */}
+                  <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-200/80 dark:bg-[#131B2E] border-b border-slate-200 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-400/90" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
+                    </div>
+
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#0B0F17]/90 border border-slate-300/80 dark:border-slate-700/80 text-[11px] font-mono text-slate-600 dark:text-slate-300 hover:text-pink-600 dark:hover:text-pink-400 transition-colors truncate max-w-[180px] lg:max-w-[260px]"
+                    >
+                      <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span className="truncate">{project.displayUrl}</span>
+                    </a>
+
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="hidden lg:inline">{isEs ? 'ONLINE' : 'LIVE'}</span>
+                    </span>
+                  </div>
+
+                  {/* Single Main Cover Screenshot (Uniform Aspect Ratio, Uncropped) */}
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('web-portfolio', project.id)}
+                    className="relative block w-full aspect-[1360/607] overflow-hidden bg-[#090D18] text-left cursor-pointer focus:outline-none"
+                    aria-label={
+                      isEs
+                        ? `Ver detalles y capturas de ${project.name}`
+                        : `View details and screenshots of ${project.name}`
+                    }
+                  >
+                    <img
+                      src={project.coverImage.src}
+                      alt={isEs ? project.coverImage.alt.es : project.coverImage.alt.en}
+                      className="w-full h-full object-cover object-top block transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  </button>
+
+                  {/* Compact Project Info Footer */}
+                  <div className="p-5 flex flex-col flex-1 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider ${
+                            project.accent === 'pink'
+                              ? 'bg-pink-50 dark:bg-pink-950/60 border-pink-200 dark:border-pink-800/80 text-pink-700 dark:text-pink-300'
+                              : project.accent === 'blue'
+                              ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-sky-300'
+                              : project.accent === 'emerald'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/80 text-amber-700 dark:text-amber-300'
+                          }`}
+                        >
+                          {isEs ? project.category.es : project.category.en}
+                        </span>
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                        {project.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {isEs ? project.shortDescription.es : project.shortDescription.en}
+                      </p>
+                    </div>
+
+                    <div className="mt-auto pt-3.5 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B0F17] hover:bg-pink-50 dark:hover:bg-pink-950/40 border border-slate-300 dark:border-slate-700 hover:border-pink-400 dark:hover:border-pink-500/70 text-slate-800 dark:text-slate-100 hover:text-pink-600 dark:hover:text-pink-400 text-xs font-mono font-bold transition-all"
+                      >
+                        <span>{project.displayUrl}</span>
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('web-portfolio', project.id)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+                      >
+                        <span>{isEs ? 'Ver detalles' : 'View details'}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </RecordlyReveal>
+            ))}
+          </div>
+
+          {/* CTA Button to Dedicated Full Portfolio Subpage */}
+          <RecordlyReveal variant="fade-up" delay={0.15} className="mt-10 text-center space-y-3">
+            <button
+              type="button"
+              onClick={() => navigateTo('web-portfolio')}
+              className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg shadow-pink-600/30 hover:scale-105 cursor-pointer"
+            >
+              <FolderKanban className="w-4 h-4 shrink-0" />
+              <span>{isEs ? 'Ver todos los desarrollos' : 'View all developments'}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
+            <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              {isEs
+                ? 'Accede al portafolio completo con todas las capturas y enlaces de cada proyecto'
+                : 'Open the full portfolio with all screenshots and live links for each project'}
+            </p>
+          </RecordlyReveal>
+        </div>
+      </section>
+
       {/* TECHNICAL STANDARDS / VALUE ADDED GRID */}
-      <section className="py-20 bg-white dark:bg-[#0B0F17] border-b border-slate-200 dark:border-[#1E293B]">
+      <section className="py-20 bg-slate-50/70 dark:bg-[#070B12]/80 border-b border-slate-200 dark:border-[#1E293B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RecordlyReveal variant="blur-up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div>
@@ -616,7 +767,7 @@ export const WebDesignPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Feature 1 */}
             <RecordlyReveal variant="fade-up" delay={0.05} className="h-full">
-              <div className="h-full p-6 bg-slate-50 dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-pink-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
+              <div className="h-full p-6 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-pink-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-pink-100 dark:bg-pink-950/60 text-pink-600 dark:text-pink-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <Monitor className="w-6 h-6" />
@@ -636,7 +787,7 @@ export const WebDesignPage: React.FC = () => {
 
             {/* Feature 2 */}
             <RecordlyReveal variant="fade-up" delay={0.15} className="h-full">
-              <div className="h-full p-6 bg-slate-50 dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-blue-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
+              <div className="h-full p-6 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-blue-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <Zap className="w-6 h-6" />
@@ -656,7 +807,7 @@ export const WebDesignPage: React.FC = () => {
 
             {/* Feature 3 */}
             <RecordlyReveal variant="fade-up" delay={0.25} className="h-full">
-              <div className="h-full p-6 bg-slate-50 dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-emerald-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
+              <div className="h-full p-6 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-emerald-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <Lock className="w-6 h-6" />
@@ -676,7 +827,7 @@ export const WebDesignPage: React.FC = () => {
 
             {/* Feature 4 */}
             <RecordlyReveal variant="fade-up" delay={0.35} className="h-full">
-              <div className="h-full p-6 bg-slate-50 dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-amber-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
+              <div className="h-full p-6 bg-white dark:bg-[#0F172A] rounded-2xl border border-slate-200 dark:border-[#1E293B] hover:border-amber-500/50 transition-all hover:shadow-lg flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <RefreshCw className="w-6 h-6" />
@@ -698,7 +849,7 @@ export const WebDesignPage: React.FC = () => {
       </section>
 
       {/* INTERACTIVE QUOTATION / DIRECT CONTACT FORM SECTION */}
-      <section className="py-20 bg-slate-50/70 dark:bg-[#070B12]/80" id="formulario-cotizacion">
+      <section className="py-20 bg-white dark:bg-[#0B0F17]" id="formulario-cotizacion">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <RecordlyReveal variant="blur-up" className="text-center max-w-3xl mx-auto mb-12">
             <span className="inline-block px-3 py-1 rounded-md bg-pink-50 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 text-xs font-mono font-bold uppercase tracking-wider mb-3 border border-pink-200 dark:border-pink-800">

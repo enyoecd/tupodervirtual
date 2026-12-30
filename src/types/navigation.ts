@@ -1,1 +1,1 @@
-export type PageType = 'home' | 'web-design' | 'technical-support' | 'tools-online';
+export type PageType = 'home' | 'web-design' | 'web-portfolio' | 'technical-support' | 'tools-online';

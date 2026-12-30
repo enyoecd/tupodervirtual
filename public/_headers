@@ -16,6 +16,9 @@
 /desarrollo-web.html
   Cache-Control: no-cache, no-store, must-revalidate
 
+/desarrollo-web/portafolio
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 

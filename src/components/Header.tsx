@@ -59,7 +59,7 @@ export const Header: React.FC = () => {
   // ScrollSpy: Dynamically colorize the menu item for the section where the user is currently positioned
   useEffect(() => {
     if (currentPage !== 'home') {
-      if (currentPage === 'web-design') setActiveSection('desarrollo-web');
+      if (currentPage === 'web-design' || currentPage === 'web-portfolio') setActiveSection('desarrollo-web');
       else if (currentPage === 'technical-support') setActiveSection('soporte-tecnico');
       return;
     }
@@ -214,7 +214,7 @@ export const Header: React.FC = () => {
             <button
               onClick={() => {
                 setActiveSection('contacto');
-                if (currentPage === 'web-design') {
+                if (currentPage === 'web-design' || currentPage === 'web-portfolio') {
                   navigateTo('web-design', 'formulario-cotizacion');
                 } else if (currentPage === 'technical-support') {
                   navigateTo('technical-support', 'contacto-rapido');
@@ -328,7 +328,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                if (currentPage === 'web-design') {
+                if (currentPage === 'web-design' || currentPage === 'web-portfolio') {
                   navigateTo('web-design', 'formulario-cotizacion');
                 } else if (currentPage === 'technical-support') {
                   navigateTo('technical-support', 'contacto-rapido');
@@ -438,7 +438,7 @@ export const Header: React.FC = () => {
               onClick={() => {
                 setMobileMenuOpen(false);
                 setActiveSection('contacto');
-                if (currentPage === 'web-design') {
+                if (currentPage === 'web-design' || currentPage === 'web-portfolio') {
                   navigateTo('web-design', 'formulario-cotizacion');
                 } else if (currentPage === 'technical-support') {
                   navigateTo('technical-support', 'contacto-rapido');

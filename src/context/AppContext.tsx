@@ -77,6 +77,20 @@ const resolvePageFromLocation = (): PageType => {
     return 'tools-online';
   }
   if (
+    pathname === '/desarrollo-web/portafolio' ||
+    pathname === '/desarrollo-web/portafolio.html' ||
+    pathname === '/desarrollo-web/proyectos' ||
+    pathname === '/desarrollo-web/desarrollos' ||
+    pathname.endsWith('/desarrollo-web/portafolio') ||
+    pathname.endsWith('/desarrollo-web/portafolio.html') ||
+    pathname.endsWith('/desarrollo-web/proyectos') ||
+    pathname.endsWith('/desarrollo-web/desarrollos') ||
+    hash.startsWith('#pagina-portafolio-web') ||
+    hash.startsWith('#pagina-desarrollos-web')
+  ) {
+    return 'web-portfolio';
+  }
+  if (
     pathname === '/desarrollo-web' ||
     pathname === '/desarrollo-web.html' ||
     pathname.endsWith('/desarrollo-web') ||
@@ -160,7 +174,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const resolvedPage = resolvePageFromLocation();
       setCurrentPageState(resolvedPage);
 
-      if (resolvedPage === 'home') {
+      if (resolvedPage === 'home' || resolvedPage === 'web-design' || resolvedPage === 'web-portfolio') {
         const hash = window.location.hash.toLowerCase();
         const targetId = hash.replace(/^#/, '');
         if (targetId && targetId !== 'inicio' && !targetId.startsWith('pagina-')) {
@@ -220,7 +234,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const repoBase = getRepoBase();
 
     if (typeof window !== 'undefined') {
-      if (page === 'web-design') {
+      if (page === 'web-portfolio') {
+        const hashPart =
+          cleanHash && cleanHash !== 'pagina-portafolio-web' && cleanHash !== 'pagina-desarrollos-web'
+            ? `#${cleanHash}`
+            : '';
+        try {
+          window.history.pushState(null, '', `${repoBase}/desarrollo-web/portafolio${hashPart}`);
+        } catch {
+          window.location.hash = cleanHash || 'pagina-portafolio-web';
+        }
+      } else if (page === 'web-design') {
         const hashPart =
           cleanHash && cleanHash !== 'pagina-desarrollo-web' && cleanHash !== 'pagina-diseno-web'
             ? `#${cleanHash}`

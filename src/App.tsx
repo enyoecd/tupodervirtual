@@ -14,6 +14,7 @@ import { ContactForm } from './components/ContactForm';
 import { Footer } from './components/Footer';
 import { FloatingControls } from './components/FloatingControls';
 import { WebDesignPage } from './pages/WebDesignPage';
+import { WebPortfolioPage } from './pages/WebPortfolioPage';
 import { TechnicalSupportPage } from './pages/TechnicalSupportPage';
 import { ToolsOnlinePage } from './pages/ToolsOnlinePage';
 import { MatrixPasswordGate } from './components/matrix/MatrixPasswordGate';
@@ -54,6 +55,13 @@ const AppContent: React.FC = () => {
         description:
           'Sitios corporativos y para PyMEs 100% responsivos, cartas interactivas QR y NFC para restaurantes, dominio, hosting SSD y seguridad SSL incluidos.',
         canonical: 'https://podervirtual.com/desarrollo-web',
+        robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      },
+      'web-portfolio': {
+        title: 'Poder Virtual – Portafolio de Desarrollos Web',
+        description:
+          'Portafolio de sitios web y plataformas desarrolladas a medida por Poder Virtual. Revisa capturas reales, características y enlaces en producción.',
+        canonical: 'https://podervirtual.com/desarrollo-web/portafolio',
         robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       },
       'tools-online': {
@@ -149,6 +157,8 @@ const AppContent: React.FC = () => {
         )}
 
         {currentPage === 'web-design' && <WebDesignPage />}
+
+        {currentPage === 'web-portfolio' && <WebPortfolioPage />}
 
         {currentPage === 'technical-support' && <TechnicalSupportPage />}
 
